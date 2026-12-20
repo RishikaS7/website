@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rishika</title>
+<meta name="description" content="Rishika, data science at UC San Diego.">
+<link rel="icon" href="images/moon.webp">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#33264f;--soft:#5d5175;--mist:#f7f2f8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--mist);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+#sky,#field{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{object-fit:cover;object-position:50% 100%}
+#heavens{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(rgb(190 174 228/.3),transparent 60%)}
+#heavens img{position:absolute;height:auto}
+.moon{width:clamp(64px,8vw,124px);right:clamp(30px,11vw,190px);top:clamp(88px,15vh,140px);opacity:.6}
+.cloud{animation:drift 80s ease-in-out infinite alternate}
+.c1{width:clamp(230px,33vw,540px);right:-6vw;top:41vh;opacity:.7}
+.c2{width:clamp(90px,11vw,180px);right:clamp(64px,15.5vw,270px);top:clamp(124px,23.5vh,214px);opacity:.75;animation-duration:110s}
+.c3{width:clamp(220px,31vw,500px);left:-7vw;top:47vh;opacity:.7;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(26px)}}
+.butterflies{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.butterfly{position:absolute;left:0;top:0;aspect-ratio:434/293;will-change:transform}
+.butterfly img{position:absolute;top:0;height:100%}
+.butterfly .l{right:50%;transform-origin:100% 50%}
+.butterfly .r{left:50%;transform-origin:0 50%}
+.butterfly .b{left:50%;transform:translateX(-50%)}
+header,main{position:relative}
+header{padding:24px clamp(16px,4vw,56px)}
+nav{display:flex;justify-content:flex-end;align-items:center;gap:clamp(2px,1.6vw,20px)}
+nav a{color:inherit;text-decoration:none;font-weight:500;font-size:16px;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 clamp(7px,1vw,12px);border-radius:22px}
+nav a:not(.resume){text-decoration:underline transparent;text-decoration-thickness:1.5px;text-underline-offset:6px;transition:text-decoration-color .2s}
+nav a:not(.resume):hover{text-decoration-color:currentColor}
+nav .resume{background:var(--ink);color:#fff;font-weight:600;padding:0 clamp(14px,1.6vw,22px);margin-left:clamp(4px,.8vw,10px);transition:background-color .2s,transform .16s ease-out}
+nav .resume:hover{background:#4a3a6e}
+nav .resume:active{transform:scale(.97)}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+main{text-align:center;padding:clamp(44px,12.5vh,132px) 20px 0}
+h1{margin:0 0 .22em;font:400 clamp(42px,6.2vw,86px)/1.1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.02em;white-space:nowrap}
+main p{margin:0 auto;max-width:34em;color:var(--soft);font-size:clamp(16px,1.35vw,19px);text-wrap:balance}
+/* On phones the moon sits in the gap between the menu and the name. */
+@media(max-width:700px){.moon{top:88px}.c2{top:126px}}
+@media(max-height:560px){main{padding-top:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<img id="sky" src="images/sky.webp" alt="">
+<div id="heavens">
+  <img class="moon" src="images/moon.webp" alt="">
+  <img class="cloud c1" src="images/cloud-1.webp" alt="">
+  <img class="cloud c2" src="images/cloud-2.webp" alt="">
+  <img class="cloud c3" src="images/cloud-3.webp" alt="">
+</div>
+<div class="butterflies" id="far" aria-hidden="true"></div>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="butterflies" id="near" aria-hidden="true"></div>
+<header>
+  <nav aria-label="Main">
+    <a href="#about">about</a>
+    <a href="#projects">projects</a>
+    <a href="#fun-facts">fun facts</a>
+    <a class="resume" href="#resume">resume</a>
+  </nav>
+</header>
+<main>
+  <h1>hi, i’m rishika</h1>
+  <p>data science at UC San Diego. i design it, build it, and bring the cookies.</p>
+</main>
+<script src="images/flowers.js"></script>
+<script>
+{
+const AW = 1840, AH = 2374, CELL_H = 770;
+// One line per flower: where it sits in the picture (left, top, width), where its stem
+// meets the ground, and how often it grows. Raise the last number for more of that flower.
+const ART = [
+  [  16,  16, 266, 124,  8],   // pale lilac cosmos
+  [ 298,  16, 131,  78, 11],   // lavender
+  [ 445,  16, 227,  97,  9],   // white cosmos
+  [ 688,  16, 181,  85,  6],   // scabiosa
+  [ 885,  16, 212, 115,  4],   // pale larkspur
+  [1113,  16, 128,  76,  4],   // closed bud
+  [1257,  16, 245, 140,  6],   // blush cosmos
+  [1518,  16, 203,  73, 18],   // meadow grass
+  [  16, 802, 194, 102, 10],   // pink cosmos
+  [ 226, 802, 260,  84,  8],   // periwinkle cosmos
+  [ 502, 802, 192,  87,  6],   // blue cosmos
+  [ 710, 802, 160,  82,  6],   // purple larkspur
+  [ 886, 802, 247, 144,  7],   // cream blossoms
+  [1149, 802, 167,  81,  7],   // little blue blossoms
+  [1332, 802, 190,  80,  5],   // orchid cosmos
+  // These hang in the top left corner, so they never grow in the field (0).
+  [  16,1588, 270, 142,  0],   // 15: full lavender wisteria
+  [ 302,1588, 217, 114,  0],   // 16: slender lilac wisteria
+  [ 535,1588, 253, 118,  0],   // 17: periwinkle wisteria
+  [ 804,1588, 253, 142,  0],   // 18: pink wisteria
+  [1073,1588, 364, 120,  0],   // 19: leaves
+  [1453,1588, 371, 105,  0],   // 20: small leaves
+];
+// The hanging corner, back to front: which strand (numbers above), distance from the left,
+// length, depth (0 misty, 1 clear), and how far above the top edge it starts.
+const HANGING = [
+  [16, .015, .35, .38, .06],
+  [17, .145, .29, .34, .06],
+  [18, .225, .23, .30, .05],
+  [19, .000, .21, .66, .03],
+  [20, .205, .17, .60, .03],
+  [19, .300, .15, .55, .04],
+  [15, .052, .41, .94, .06],
+  [17, .118, .25, .84, .07],
+  [16, .176, .31, .88, .06],
+  [18, .256, .20, .78, .05],
+  [20, .345, .12, .50, .04],
+];
+
+const cv = document.getElementById('field');
+const gl = cv.getContext('webgl2', {alpha:true, antialias:true, premultipliedAlpha:true});
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let windAt = () => 0;                  // the flower field fills this in, so gusts nudge the butterflies
+
+const VS = `#version 300 es
+in vec2 q;                 // x: side 0..1, y: height along the stem 0..1
+in vec4 a;                 // ground x, ground y, height, depth (0 far, 1 near)
+in vec4 uvr;               // atlas rect
+in vec2 b;                 // width/height, stem position across the width
+in float bend, flip;
+uniform vec2 res;
+out vec2 uv; out float t, depth;
+void main(){
+  float k = abs(bend) < .001 ? .001 : bend, H = a.z;
+  // The stem is an arc of constant length, so flowers lean over instead of stretching.
+  vec2 p = vec2((1. - cos(k*q.y))/k, sin(k*q.y)/k) * H;
+  vec2 n = vec2(cos(k*q.y), -sin(k*q.y));
+  p += n * (q.x - b.y) * b.x * H * flip;
+  gl_Position = vec4((a.x + p.x)/res.x*2. - 1., 1. - (a.y - p.y)/res.y*2., 0, 1);
+  uv = vec2(mix(uvr.x, uvr.z, q.x), mix(uvr.w, uvr.y, q.y));
+  t = uvr.y > uvr.w ? 1. : q.y;        // stems fade into the mist at the ground; hanging strands don't
+  depth = a.w;
+}`;
+const FS = `#version 300 es
+precision highp float;
+in vec2 uv; in float t, depth; uniform sampler2D tex; out vec4 o;
+void main(){
+  vec4 c = texture(tex, uv, mix(.5, -.5, depth));
+  float far = 1. - depth;
+  c.rgb = mix(c.rgb, vec3(.955,.915,.94)*c.a, .62*far*far + .08);   // mist
+  o = c * smoothstep(0., .2, t) * mix(.72, 1., depth);
+}`;
+
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  const at = n => gl.getAttribLocation(pr, n), uRes = gl.getUniformLocation(pr, 'res');
+
+  const SEG = 14, quad = [];
+  for (let i = 0; i <= SEG; i++) quad.push(0, i/SEG, 1, i/SEG);
+  const attr = (name, size, stride, off, div) => { const l = at(name); gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride, off); gl.vertexAttribDivisor(l, div); };
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(quad), gl.STATIC_DRAW); attr('q', 2, 0, 0, 0);
+  const fixed = gl.createBuffer(), moving = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, fixed);
+  attr('a',4,44,0,1); attr('uvr',4,44,16,1); attr('b',2,44,32,1); attr('flip',1,44,40,1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, moving); attr('bend',1,0,0,1);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  // ---- planting ----
+  let W, H, fl = [], bends;
+  const bag = ART.flatMap((f, i) => Array(f[4]).fill(i));
+  function plant() {
+    W = innerWidth; H = innerHeight;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, W, H);
+    let s = 7; const r = () => (s = (s*16807) % 2147483647) / 2147483647;   // same field every visit
+    const imgH = Math.max(H, W*9/16), horizon = H - imgH*.27, floor = H*1.08;
+    const n = Math.round(Math.min(620, Math.max(230, W*.36)));
+    fl = [];
+    for (let i = 0; i < n; i++) {
+      const d = Math.pow((i + r())/n, 1.25), kind = bag[Math.floor(r()*bag.length)];
+      const size = (H*.06 + H*.27*Math.pow(d, 1.3)) * (.8 + r()*.4);
+      fl.push({x:(-.04 + 1.08*((i*.618034 + r()*.12) % 1))*W, y:horizon + H*.035 + (floor - horizon - H*.035)*d,
+        h:size, d, kind, flip:r() < .5 ? -1 : 1, lean:(r() - .5)*.16, give:.8 + r()*.45,
+        k:(34 + r()*22)*(1.35 - .45*d), ph:r()*6.28, a:0, v:0});
+    }
+    // The wisteria hangs from above the top edge. On phones only the strands clear of the menu stay.
+    const S = Math.max(400, Math.min(H, W*.625));
+    for (const [kind, x, len, d, up] of HANGING) {
+      if (W < 700 && x*S > 44) continue;
+      fl.push({x:x*S, y:-up*S, h:-len*S, d, kind, hang:true, flip:r() < .5 ? -1 : 1, lean:(r() - .5)*.06, give:.55 + r()*.25,
+        k:11 + r()*7, ph:r()*6.28, a:0, v:0});
+    }
+    const f = new Float32Array(fl.length*11);
+    fl.forEach((p, i) => { const [x, y, w, base] = ART[p.kind], top = y/AH, bottom = (y + CELL_H)/AH;
+      f.set([p.x, p.y, p.h, p.d, x/AW, p.hang ? bottom : top, (x + w)/AW, p.hang ? top : bottom, w/CELL_H, base/w, p.flip], i*11); });
+    bends = new Float32Array(fl.length);
+    gl.bindBuffer(gl.ARRAY_BUFFER, fixed); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
+  }
+
+  // ---- wind: a coarse grid of moving air that the pointer stirs ----
+  const GX = 56, GY = 18; let air = new Float32Array(GX*GY), next = new Float32Array(GX*GY);
+  const read = (x, y) => { x = Math.max(0, Math.min(GX - 1.001, x)); y = Math.max(0, Math.min(GY - 1.001, y));
+    const i = x|0, j = y|0, u = x - i, w = y - j, p = j*GX + i;
+    return (air[p]*(1-u) + air[p+1]*u)*(1-w) + (air[p+GX]*(1-u) + air[p+GX+1]*u)*w; };
+  windAt = (x, y) => read(x*(GX - 1), y*(GY - 1));
+  function stir(x, y, power) {                         // x, y in 0..1
+    for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+      const dx = (i/(GX-1) - x)*W/H, dy = j/(GY-1) - y;
+      const g = Math.exp(-dx*dx/.022 - dy*dy/.06);
+      if (g > .01) { const p = j*GX + i; air[p] += (power - air[p])*g*.5; }
+    }
+  }
+  function blow(dt) {                                  // gusts travel downwind, spread and fade
+    const fade = Math.exp(-1.5*dt), mixr = Math.min(.2, 2.5*dt);
+    for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+      const u = air[j*GX + i], bx = i - u*dt*13;
+      const c = read(bx, j), around = (read(bx-1, j) + read(bx+1, j) + read(bx, j-1) + read(bx, j+1))/4;
+      next[j*GX + i] = (c + (around - c)*mixr)*fade;
+    }
+    [air, next] = [next, air];
+  }
+
+  let px = null, py, pt, vx = 0;
+  addEventListener('pointermove', e => {
+    const now = e.timeStamp;
+    if (px !== null && !still.matches) {
+      const dt = Math.max(8, now - pt), dx = e.clientX - px, dy = e.clientY - py;
+      if (dt < 120) {
+        // Sideways movement leads; moving up or down still ruffles the field.
+        const raw = (dx + Math.sign(dx || vx || 1)*Math.abs(dy)*.25)/dt;
+        vx += (raw - vx)*.5;
+        const power = 1.5*Math.tanh(vx*1.1), steps = Math.min(6, 1 + Math.hypot(dx, dy)/60 | 0);
+        for (let s = 1; s <= steps; s++) stir((px + dx*s/steps)/W, (py + dy*s/steps)/H, power);
+      } else vx = 0;
+    }
+    px = e.clientX; py = e.clientY; pt = now;
+  }, {passive:true});
+  addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; pt = e.timeStamp; vx = 0; });
+  document.documentElement.addEventListener('pointerleave', () => px = null);
+
+  // ---- every frame ----
+  function step(dt, time) {
+    blow(dt);
+    for (const p of fl) {
+      const x = p.x/W, w = read(x*(GX-1), (p.y - p.h*.7)/H*(GY-1));
+      const breeze = .045*Math.sin(time*.9 - x*5 + p.d*2) + .025*Math.sin(time*1.9 + p.ph);
+      const flutter = w*.09*Math.sin(time*9 + p.ph);
+      const want = p.lean + breeze + w*p.give*.85 + flutter;
+      p.v += ((want - p.a)*p.k - p.v*(p.hang ? 2.4 : 4.6))*dt; p.a += p.v*dt;
+    }
+  }
+  function draw() {
+    for (let i = 0; i < fl.length; i++) bends[i] = Math.max(-1.6, Math.min(1.6, fl[i].a))*(fl[i].hang ? -1 : 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, moving); gl.bufferData(gl.ARRAY_BUFFER, bends, gl.DYNAMIC_DRAW);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, quad.length/2, fl.length);
+  }
+  let last = 0, hello = 0;
+  function frame(ms) {
+    const dt = Math.min(.05, (ms - last)/1000 || .016); last = ms;
+    // One soft gust crosses the field on arrival, to show that it moves.
+    if (hello < 1.15) { hello += dt*.75; if (hello > 0) stir(hello, .85, .55); }
+    step(dt/2, ms/1000); step(dt/2, ms/1000 + dt/2); draw();
+    if (!still.matches) requestAnimationFrame(frame);
+  }
+  function rest() { for (const p of fl) { p.a = p.lean; p.v = 0; } draw(); }
+
+  const img = new Image();
+  img.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    plant(); rest();
+    addEventListener('resize', () => { plant(); rest(); });
+    const go = () => still.matches ? rest() : requestAnimationFrame(frame);
+    still.addEventListener('change', go); go();
+  };
+  img.src = window.FLOWERS;
+}
+
+// ---- butterflies: they wander over the flowers on their own ----
+// One line each: wingspan in pixels, how solid it looks, cruising speed, which layer it
+// flies in, and where it starts (across, down). Delete a line for fewer butterflies.
+const FLOCK = [
+  {size:46, show:.82, speed:58, layer:'near', x:.27, y:.63},
+  {size:36, show:.72, speed:50, layer:'near', x:.71, y:.57},
+  {size:27, show:.55, speed:38, layer:'far',  x:.47, y:.68},
+  {size:22, show:.48, speed:32, layer:'far',  x:.88, y:.66},
+];
+for (const [i, b] of FLOCK.entries()) {
+  b.el = document.createElement('div'); b.el.className = 'butterfly';
+  b.el.style.cssText = `width:${b.size}px;opacity:${b.show}`;
+  for (const [cls, src] of [['l','images/wing-left.webp'],['r','images/wing-right.webp'],['b','images/butterfly-body.webp']]) {
+    const im = new Image(); im.src = src; im.alt = ''; im.className = cls; b.el.append(im); b[cls] = im;
+  }
+  document.getElementById(b.layer).append(b.el);
+  b.px = b.x*innerWidth; b.py = b.y*innerHeight; b.vx = (i % 2 ? -1 : 1)*b.speed; b.vy = 0;
+  b.beat = i*1.7; b.seed = i*2.4; b.tilt = b.vx > 0 ? .4 : -.4; aim(b);
+}
+// Pick the next spot to visit: just above the flowers, well below the words.
+function aim(b) {
+  b.tx = (.04 + Math.random()*.92)*innerWidth;
+  b.ty = (b.layer === 'near' ? .52 + Math.random()*.28 : .6 + Math.random()*.12)*innerHeight;
+  b.until = 4 + Math.random()*6;
+}
+function pose(b, open, bob) {
+  const far = 1 - .24*Math.abs(b.tilt);                     // the wing turned away looks narrower
+  b.l.style.transform = `scaleX(${open*(b.tilt < 0 ? 1 : far)})`;
+  b.r.style.transform = `scaleX(${open*(b.tilt < 0 ? far : 1)})`;
+  b.el.style.transform = `translate3d(${b.px - b.size/2}px,${b.py + bob - b.size*.34}px,0) rotate(${b.tilt}rad)`;
+}
+function flutter(dt, t) {
+  for (const b of FLOCK) {
+    const dx = b.tx - b.px, dy = b.ty - b.py, d = Math.hypot(dx, dy) || 1;
+    if ((b.until -= dt) < 0 || d < 40) aim(b);
+    const weave = Math.sin(t*1.3 + b.seed)*.75, ease = 1.1*dt;
+    b.vx += ((dx/d - dy/d*weave)*b.speed - b.vx)*ease;
+    b.vy += ((dy/d + dx/d*weave)*b.speed*.7 - b.vy)*ease;
+    const gust = windAt(Math.min(1, Math.max(0, b.px/innerWidth)), Math.min(1, Math.max(0, b.py/innerHeight)));
+    b.px += (b.vx + gust*70)*dt; b.py += (b.vy - Math.abs(gust)*18)*dt;
+    b.px = Math.min(innerWidth + 30, Math.max(-30, b.px)); b.py = Math.min(innerHeight*.86, Math.max(innerHeight*.46, b.py));
+    // Flap for a while, then glide with the wings held open.
+    const effort = .5 + .5*Math.tanh(3*Math.sin(t*.8 + b.seed*2) + 1.6);
+    b.beat += dt*(5 + 14*effort);
+    const open = 1 - (.12 + .56*effort)*(.5 + .5*Math.sin(b.beat));
+    b.tilt += (Math.max(-.85, Math.min(.85, b.vx/b.speed*.75)) - b.tilt)*2*dt;
+    pose(b, open, Math.cos(b.beat)*b.size*.05*effort);
+  }
+}
+let before = 0;
+function fly(ms) {
+  if (still.matches) return FLOCK.forEach(b => pose(b, .85, 0));
+  flutter(Math.min(.05, (ms - before)/1000), ms/1000); before = ms;
+  requestAnimationFrame(fly);
+}
+still.addEventListener('change', () => { if (!still.matches) requestAnimationFrame(fly); });
+fly(0);
+}
+</script>
+</body>
+</html>
