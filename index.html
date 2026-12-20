@@ -14,9 +14,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--mist);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
-#sky,#field{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky,#field,#wish{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #sky{object-fit:cover;object-position:50% 100%}
-#heavens{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(rgb(190 174 228/.3),transparent 60%)}
+#heavens{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(rgb(146 124 212/.4),rgb(176 146 218/.27) 42%,rgb(222 164 200/.2) 70%,rgb(150 130 180/.14))}
 #heavens img{position:absolute;height:auto}
 .moon{width:clamp(64px,8vw,124px);right:clamp(30px,11vw,190px);top:clamp(88px,15vh,140px);opacity:.6}
 .cloud{animation:drift 80s ease-in-out infinite alternate}
@@ -25,7 +25,15 @@ body{margin:0;background:var(--mist);color:var(--ink);font:400 17px/1.5 Figtree,
 .c3{width:clamp(220px,31vw,500px);left:-7vw;top:47vh;opacity:.7;animation-direction:alternate-reverse}
 @keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(26px)}}
 .butterflies{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.butterfly{position:absolute;left:0;top:0;aspect-ratio:434/293;will-change:transform}
+/* Each butterfly carries a paper tag that is a menu link. */
+.carrier{position:absolute;left:0;top:0;width:0;height:0;color:inherit;text-decoration:none;will-change:transform}
+.butterfly{position:absolute;aspect-ratio:434/293}
+.string{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .4s}
+.string svg{position:absolute;left:-20px;top:4px;width:40px;height:26px;stroke:#8d7fae;stroke-width:1;fill:none;opacity:.7}
+.tag{position:absolute;top:29px;left:0;transform:translateX(-50%);padding:5px 14px 6px;border-radius:18px;background:rgb(255 252 247/.88);box-shadow:0 3px 12px rgb(84 62 130/.12);font-weight:500;font-size:15px;line-height:1.4;white-space:nowrap;cursor:pointer;pointer-events:auto;transition:background-color .2s,box-shadow .2s}
+.tag::before{content:"";position:absolute;inset:-44px -12px -10px}
+.carrier:hover .tag{background:#fffcf7;box-shadow:0 5px 18px rgb(84 62 130/.2)}
+[data-view=say-hi] .string{opacity:0;visibility:hidden}
 .butterfly img{position:absolute;top:0;height:100%}
 .butterfly .l{right:50%;transform-origin:100% 50%}
 .butterfly .r{left:50%;transform-origin:0 50%}
@@ -44,12 +52,54 @@ main{text-align:center;padding:clamp(44px,12.5vh,132px) 20px 0}
 h1{margin:0 0 .22em;font:400 clamp(42px,6.2vw,86px)/1.1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.02em;white-space:nowrap}
 main p{margin:0 auto;max-width:34em;color:var(--soft);font-size:clamp(16px,1.35vw,19px);text-wrap:balance}
 /* On phones the moon sits in the gap between the menu and the name. */
-@media(max-width:700px){.moon{top:88px}.c2{top:126px}}
+@media(max-width:700px){.moon{top:88px}.c2{top:126px}
+  header{padding-inline:12px}nav{gap:0}nav a{font-size:14.5px;padding:0 6px}nav .resume{padding:0 13px;margin-left:4px}
+  [data-view=say-hi] nav [aria-current]{display:none}
+  [data-view=say-hi] .moon{top:26vh}[data-view=say-hi] .c2{top:30.5vh}}
 @media(max-height:560px){main{padding-top:0}}
+/* ---- which page is showing ---- */
+[data-view=home] .not-home,[data-view=home] #page-say-hi,[data-view=say-hi] #page-home{display:none}
+nav [aria-current]{text-decoration-color:currentColor!important}
+main:focus,h1:focus{outline:none}
+main{animation:arrive .6s ease-out}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
+
+/* ---- say hi ---- */
+[data-view=say-hi]{overflow:hidden auto}
+#page-say-hi{padding:clamp(16px,3.4vh,40px) 20px 40px;pointer-events:none}
+#page-say-hi h1{font-size:clamp(34px,4.6vw,64px)}
+#page-say-hi a,#page-say-hi form{pointer-events:auto}
+#puff{position:fixed;border:0;border-radius:50%;background:none;padding:0;cursor:pointer;transform:translate(-50%,-50%);-webkit-tap-highlight-color:transparent}
+#puff:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+[data-view=home] #puff,[data-view=home] #wish{display:none}
+#contacts{list-style:none;margin:0;padding:0}
+#contacts li{position:absolute;left:var(--x);top:var(--y);width:0;height:0;will-change:transform}
+#contacts .pill{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px;background:#fffcf7;color:var(--ink);box-shadow:0 5px 18px rgb(84 62 130/.16);font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;transition:box-shadow .2s}
+#contacts a.pill:hover{box-shadow:0 7px 24px rgb(84 62 130/.3)}
+#contacts span.pill{color:var(--soft);background:#f6f0f8}
+#contacts img{position:absolute;height:68px;width:auto;bottom:14px;left:0;transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--r))}
+#note{text-align:left;color:var(--ink);background:rgb(255 252 247/.95);border-radius:32px;padding:28px 34px 30px;box-shadow:0 14px 44px rgb(84 62 130/.16)}
+#note h2{margin:0 0 14px;font:400 28px/1.2 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.01em}
+#note label{display:block;margin:0 0 5px;font-weight:500;font-size:15px}
+#note input,#note textarea{display:block;width:100%;margin:0 0 15px;padding:11px 14px;border:1px solid #a99bc9;border-radius:14px;background:#f2ecfb;color:inherit;font:400 16px/1.45 Figtree,system-ui,sans-serif}
+#note textarea{min-height:88px;resize:vertical}
+#note :is(input,textarea):focus{outline:2px solid var(--ink);outline-offset:1px}
+#note button{min-height:48px;padding:0 26px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer;transition:background-color .2s,transform .16s ease-out}
+#note button:hover{background:#4a3a6e}
+#note button:active{transform:scale(.97)}
+#note button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#note output{display:block;font-size:15px;color:var(--soft)}
+#note output:not(:empty){margin-top:12px}
+@media(min-width:1100px){#note{width:clamp(340px,28vw,400px);margin:clamp(20px,5.5vh,56px) 7.4vw 0 auto}}
+@media(max-width:1099px){
+  /* The dandelion and seeds fill the first screen; the note follows as you scroll. */
+  #note{width:min(100%,440px);margin:calc(80svh - 190px) auto 0}
+  #contacts li{left:var(--px);top:var(--py)}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
+<body data-view="home">
 <img id="sky" src="images/sky.webp" alt="">
 <div id="heavens">
   <img class="moon" src="images/moon.webp" alt="">
@@ -57,24 +107,51 @@ main p{margin:0 auto;max-width:34em;color:var(--soft);font-size:clamp(16px,1.35v
   <img class="cloud c2" src="images/cloud-2.webp" alt="">
   <img class="cloud c3" src="images/cloud-3.webp" alt="">
 </div>
-<div class="butterflies" id="far" aria-hidden="true"></div>
+<canvas id="wish" aria-hidden="true"></canvas>
 <canvas id="field" aria-hidden="true"></canvas>
 <div class="butterflies" id="near" aria-hidden="true"></div>
+<button id="puff" type="button" aria-label="blow on the dandelion"></button>
 <header>
   <nav aria-label="Main">
+    <a class="not-home" href="#home">home</a>
     <a href="#about">about</a>
     <a href="#projects">projects</a>
     <a href="#fun-facts">fun facts</a>
+    <a href="#say-hi">say hi</a>
     <a class="resume" href="#resume">resume</a>
   </nav>
 </header>
-<main>
+<main id="page-home">
   <h1>hi, i’m rishika</h1>
   <p>data science at UC San Diego. i design it, build it, and bring the cookies.</p>
+</main>
+<main id="page-say-hi">
+  <h1>make a wish, say hi</h1>
+  <p>blow on the dandelion. every seed goes somewhere.</p>
+  <ul id="contacts"></ul>
+  <form id="note">
+    <h2>or leave a note</h2>
+    <label for="from-name">your name</label>
+    <input id="from-name" name="name" autocomplete="name" required>
+    <label for="from-email">your email</label>
+    <input id="from-email" name="email" type="email" autocomplete="email" required>
+    <label for="from-wish">your wish</label>
+    <textarea id="from-wish" name="wish" required></textarea>
+    <button>blow</button>
+    <output id="note-status"></output>
+  </form>
 </main>
 <script src="images/flowers.js"></script>
 <script>
 {
+// ---- YOUR LINKS: fill these in. Anything left empty shows as a faded, unclickable tag. ----
+const LINKS = {
+  email:    '',                                  // you@example.com (also where notes from the form go)
+  linkedin: '',                                  // https://www.linkedin.com/in/...
+  github:   'https://github.com/RishikaS7',
+  resume:   '',                                  // resume.pdf
+};
+
 const AW = 1840, AH = 2374, CELL_H = 770;
 // One line per flower: where it sits in the picture (left, top, width), where its stem
 // meets the ground, and how often it grows. Raise the last number for more of that flower.
@@ -121,7 +198,8 @@ const HANGING = [
 const cv = document.getElementById('field');
 const gl = cv.getContext('webgl2', {alpha:true, antialias:true, premultipliedAlpha:true});
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let windAt = () => 0;                  // the flower field fills this in, so gusts nudge the butterflies
+// The flower field fills these in, so everything on the page shares one wind.
+let windAt = () => 0, gustAt = () => {};
 
 const VS = `#version 300 es
 in vec2 q;                 // x: side 0..1, y: height along the stem 0..1
@@ -148,7 +226,7 @@ in vec2 uv; in float t, depth; uniform sampler2D tex; out vec4 o;
 void main(){
   vec4 c = texture(tex, uv, mix(.5, -.5, depth));
   float far = 1. - depth;
-  c.rgb = mix(c.rgb, vec3(.955,.915,.94)*c.a, .62*far*far + .08);   // mist
+  c.rgb = mix(c.rgb, vec3(.905,.85,.915)*c.a, .62*far*far + .06);   // mist
   o = c * smoothstep(0., .2, t) * mix(.72, 1., depth);
 }`;
 
@@ -218,6 +296,7 @@ if (gl) {
       if (g > .01) { const p = j*GX + i; air[p] += (power - air[p])*g*.5; }
     }
   }
+  gustAt = stir;
   function blow(dt) {                                  // gusts travel downwind, spread and fade
     const fade = Math.exp(-1.5*dt), mixr = Math.min(.2, 2.5*dt);
     for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
@@ -290,63 +369,235 @@ if (gl) {
   img.src = window.FLOWERS;
 }
 
-// ---- butterflies: they wander over the flowers on their own ----
-// One line each: wingspan in pixels, how solid it looks, cruising speed, which layer it
-// flies in, and where it starts (across, down). Delete a line for fewer butterflies.
+// ---- butterflies: each one carries a piece of the menu ----
+// One line each: the words on the tag, where it goes, wingspan in pixels, cruising speed,
+// and where it starts (across, down).
 const FLOCK = [
-  {size:46, show:.82, speed:58, layer:'near', x:.27, y:.63},
-  {size:36, show:.72, speed:50, layer:'near', x:.71, y:.57},
-  {size:27, show:.55, speed:38, layer:'far',  x:.47, y:.68},
-  {size:22, show:.48, speed:32, layer:'far',  x:.88, y:.66},
+  {tag:'about',     to:'#about',     size:54, speed:30, x:.17, y:.52},
+  {tag:'projects',  to:'#projects',  size:60, speed:34, x:.39, y:.60},
+  {tag:'fun facts', to:'#fun-facts', size:50, speed:29, x:.62, y:.51},
+  {tag:'say hi',    to:'#say-hi',    size:56, speed:32, x:.84, y:.59},
 ];
+const sky = {top:0, low:0};                       // the band of air they keep to
+const mouse = {x:-999, y:-999};
+addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, {passive:true});
+document.documentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
 for (const [i, b] of FLOCK.entries()) {
-  b.el = document.createElement('div'); b.el.className = 'butterfly';
-  b.el.style.cssText = `width:${b.size}px;opacity:${b.show}`;
-  for (const [cls, src] of [['l','images/wing-left.webp'],['r','images/wing-right.webp'],['b','images/butterfly-body.webp']]) {
-    const im = new Image(); im.src = src; im.alt = ''; im.className = cls; b.el.append(im); b[cls] = im;
-  }
-  document.getElementById(b.layer).append(b.el);
-  b.px = b.x*innerWidth; b.py = b.y*innerHeight; b.vx = (i % 2 ? -1 : 1)*b.speed; b.vy = 0;
-  b.beat = i*1.7; b.seed = i*2.4; b.tilt = b.vx > 0 ? .4 : -.4; aim(b);
+  b.el = document.createElement('a'); b.el.className = 'carrier'; b.el.href = b.to; b.el.tabIndex = -1;
+  b.el.innerHTML = `<div class="string"><svg viewBox="0 0 40 26"><path d="M20 0 6 26M20 0 34 26"/></svg><span class="tag"></span></div>
+    <div class="butterfly" style="width:${b.size}px;left:${-b.size/2}px;top:${-b.size*.34}px;opacity:.88">
+      <img class="l" src="images/wing-left.webp" alt=""><img class="r" src="images/wing-right.webp" alt=""><img class="b" src="images/butterfly-body.webp" alt=""></div>`;
+  b.el.querySelector('.tag').textContent = b.tag;
+  [b.string, b.body] = b.el.children; [b.l, b.r] = b.body.children;
+  document.getElementById('near').append(b.el);
+  b.vx = (i % 2 ? -1 : 1)*b.speed; b.vy = 0; b.calm = 1; b.swing = 0; b.spin = 0;
+  b.beat = i*1.7; b.seed = i*2.4; b.tilt = b.vx > 0 ? .4 : -.4;
 }
-// Pick the next spot to visit: just above the flowers, well below the words.
+function air() {                                  // below the words, above the thick of the flowers
+  const words = document.querySelector('#page-home p').getBoundingClientRect();
+  sky.top = Math.max(innerHeight*.44, (words.bottom || 0) + 36);
+  sky.low = Math.max(sky.top + 60, innerHeight*.67);
+}
+function settle() {
+  air();
+  for (const b of FLOCK) { b.px = b.x*innerWidth; b.py = Math.max(sky.top, b.y*innerHeight); aim(b); pose(b, .85, 0); }
+}
 function aim(b) {
-  b.tx = (.04 + Math.random()*.92)*innerWidth;
-  b.ty = (b.layer === 'near' ? .52 + Math.random()*.28 : .6 + Math.random()*.12)*innerHeight;
-  b.until = 4 + Math.random()*6;
+  b.tx = (.08 + Math.random()*.84)*innerWidth;
+  b.ty = sky.top + Math.random()*(sky.low - sky.top);
+  b.until = 5 + Math.random()*7;
 }
 function pose(b, open, bob) {
   const far = 1 - .24*Math.abs(b.tilt);                     // the wing turned away looks narrower
   b.l.style.transform = `scaleX(${open*(b.tilt < 0 ? 1 : far)})`;
   b.r.style.transform = `scaleX(${open*(b.tilt < 0 ? far : 1)})`;
-  b.el.style.transform = `translate3d(${b.px - b.size/2}px,${b.py + bob - b.size*.34}px,0) rotate(${b.tilt}rad)`;
+  b.body.style.transform = `rotate(${b.tilt}rad)`;
+  b.string.style.transform = `rotate(${b.swing}rad)`;
+  b.el.style.transform = `translate3d(${b.px}px,${b.py + bob}px,0)`;
 }
 function flutter(dt, t) {
   for (const b of FLOCK) {
+    // Near the pointer they hover in place, so a tag is never hard to catch.
+    const close = Math.hypot(mouse.x - b.px, mouse.y - b.py - 32) < 120;
+    b.calm += ((close ? 0 : 1) - b.calm)*Math.min(1, (close ? 9 : 1.5)*dt);
     const dx = b.tx - b.px, dy = b.ty - b.py, d = Math.hypot(dx, dy) || 1;
     if ((b.until -= dt) < 0 || d < 40) aim(b);
-    const weave = Math.sin(t*1.3 + b.seed)*.75, ease = 1.1*dt;
-    b.vx += ((dx/d - dy/d*weave)*b.speed - b.vx)*ease;
-    b.vy += ((dy/d + dx/d*weave)*b.speed*.7 - b.vy)*ease;
-    const gust = windAt(Math.min(1, Math.max(0, b.px/innerWidth)), Math.min(1, Math.max(0, b.py/innerHeight)));
-    b.px += (b.vx + gust*70)*dt; b.py += (b.vy - Math.abs(gust)*18)*dt;
-    b.px = Math.min(innerWidth + 30, Math.max(-30, b.px)); b.py = Math.min(innerHeight*.86, Math.max(innerHeight*.46, b.py));
+    let ax = 0, ay = 0;
+    for (const o of FLOCK) if (o !== b) {                   // keep the tags from overlapping
+      const ox = (b.px - o.px)/130, oy = (b.py - o.py)/95, near = Math.hypot(ox, oy);
+      if (near < 1) { ax += ox/(near || 1)*(1 - near); ay += (oy || .1)/(near || 1)*(1 - near); }
+    }
+    const weave = Math.sin(t*1.1 + b.seed)*.6, ease = 1.1*dt, go = b.speed;
+    b.vx += ((dx/d - dy/d*weave)*go + ax*110 - b.vx)*ease;
+    b.vy += ((dy/d + dx/d*weave)*go*.6 + ay*110 - b.vy)*ease;
+    const gust = windAt(Math.min(1, Math.max(0, b.px/innerWidth)), Math.min(1, Math.max(0, b.py/innerHeight)))*b.calm;
+    b.px += (b.vx*b.calm + gust*45)*dt; b.py += b.vy*b.calm*dt;
+    for (const o of FLOCK) if (o !== b) {                   // and slide apart before two can touch
+      const ox = b.px - o.px, oy = b.py - o.py, inX = 112 - Math.abs(ox), inY = 56 - Math.abs(oy);
+      if (inX > 0 && inY > 0) {
+        const slide = Math.min(1, 5*dt)*(.15 + .85*b.calm);
+        if (inX/112 < inY/56) b.px += (Math.sign(ox) || 1)*inX*slide; else b.py += (Math.sign(oy) || 1)*inY*slide;
+      }
+    }
+    b.px = Math.min(innerWidth - 54, Math.max(54, b.px)); b.py = Math.min(sky.low, Math.max(sky.top, b.py));
+    b.spin += ((-b.vx*b.calm*.002 + gust*.22 + Math.sin(t*1.6 + b.seed)*.035 - b.swing)*14 - b.spin*3)*dt;
+    b.swing += b.spin*dt;
     // Flap for a while, then glide with the wings held open.
     const effort = .5 + .5*Math.tanh(3*Math.sin(t*.8 + b.seed*2) + 1.6);
-    b.beat += dt*(5 + 14*effort);
-    const open = 1 - (.12 + .56*effort)*(.5 + .5*Math.sin(b.beat));
-    b.tilt += (Math.max(-.85, Math.min(.85, b.vx/b.speed*.75)) - b.tilt)*2*dt;
-    pose(b, open, Math.cos(b.beat)*b.size*.05*effort);
+    b.beat += dt*(5 + 12*effort);
+    const open = 1 - (.12 + .52*effort)*(.5 + .5*Math.sin(b.beat));
+    b.tilt += (Math.max(-.7, Math.min(.7, b.vx/b.speed*.6)) - b.tilt)*2*dt;
+    pose(b, open, Math.cos(b.beat)*b.size*.04*effort);
   }
 }
-let before = 0;
-function fly(ms) {
-  if (still.matches) return FLOCK.forEach(b => pose(b, .85, 0));
-  flutter(Math.min(.05, (ms - before)/1000), ms/1000); before = ms;
-  requestAnimationFrame(fly);
+
+// ---- say hi: the dandelion ----
+const wish = document.getElementById('wish'), ink = wish.getContext('2d'), puff = document.getElementById('puff');
+const picture = src => Object.assign(new Image(), {src});
+const STEM = {img:picture('images/dandelion.webp'), top:[.5, .05]};      // where the seed head sits in the picture
+const SEED = [1, 2, 3].map(n => picture(`images/seed-${n}.webp`));
+const head = {x:0, y:0, r:100, bx:0, by:0, lean:0, v:0};
+const seeds = Array.from({length:150}, (_, i) => {
+  const out = Math.sqrt((i + .5)/150);
+  return {turn:i*2.39996 + Math.random()*.2, out, pic:i % 3, state:'home', wait:0, grow:1, size:.9 + Math.random()*.2};
+}).sort((a, b) => b.out - a.out);                                        // the ones facing us go on top
+function rootDandelion() {
+  const W = innerWidth, H = innerHeight, wide = W >= 1100, dpr = Math.min(devicePixelRatio || 1, 2);
+  wish.width = Math.round(W*dpr); wish.height = Math.round(H*dpr); ink.setTransform(dpr, 0, 0, dpr, 0, 0);
+  head.r = wide ? Math.min(H*.135, W*.1) : Math.min(H*.105, W*.2);
+  head.hx = W*(wide ? .235 : .25); head.hy = H*(wide ? .49 : .47);
+  head.bx = W*(wide ? .185 : .19); head.by = H*1.0;
+  head.len = Math.hypot(head.hx - head.bx, head.hy - head.by); head.rest = Math.atan2(head.hx - head.bx, head.by - head.hy);
+  puff.style.cssText = `left:${head.hx}px;top:${head.hy}px;width:${head.r*2}px;height:${head.r*2}px`;
 }
-still.addEventListener('change', () => { if (!still.matches) requestAnimationFrame(fly); });
-fly(0);
+// Let go of some seeds. dir is -1 or 1; near limits it to seeds close to a point.
+function blowSeeds(dir, share, near) {
+  for (const s of seeds) if (s.state === 'home' && s.grow > .9 && Math.random() < share) {
+    const sx = head.x + Math.sin(s.turn)*s.out*head.r, sy = head.y - Math.cos(s.turn)*s.out*head.r;
+    if (near && Math.hypot(sx - near.x, sy - near.y) > head.r*.6) continue;
+    s.state = 'going'; s.dir = dir;
+    s.wait = near ? Math.random()*.15 : (.5 + .5*Math.sin(s.turn)*dir)*-.5 + .5 + Math.random()*.7;
+  }
+}
+function bigBreath() {
+  if (still.matches) return;
+  blowSeeds(1, .85);
+  for (let i = 0; i < 5; i++) setTimeout(() => gustAt(head.x/innerWidth + i*.12, .62, 1.1), i*90);
+}
+puff.addEventListener('click', bigBreath);
+let lastMove = null;
+addEventListener('pointermove', e => {
+  const m = lastMove; lastMove = {x:e.clientX, y:e.clientY, t:e.timeStamp};
+  if (!m || still.matches || document.body.dataset.view !== 'say-hi') return;
+  const dt = Math.max(8, e.timeStamp - m.t), dx = e.clientX - m.x, speed = Math.hypot(dx, e.clientY - m.y)/dt;
+  if (dt < 120 && speed > .35 && Math.hypot(e.clientX - head.x, e.clientY - head.y) < head.r*1.35)
+    blowSeeds(Math.sign(dx) || 1, Math.min(.5, speed*.16), {x:e.clientX, y:e.clientY});
+}, {passive:true});
+function moveSeeds(dt, t) {
+  const W = innerWidth, H = innerHeight, gust = windAt(head.hx/W, head.hy/H);
+  head.v += ((Math.sin(t*.8)*.012 + gust*.13 - head.lean)*22 - head.v*3)*dt; head.lean += head.v*dt;
+  for (const s of seeds) {
+    if (s.state === 'home') { s.grow = Math.min(1, s.grow + dt/1.6); continue; }
+    if ((s.wait -= dt) > 0) continue;
+    if (s.state === 'gone') { s.state = 'home'; s.grow = 0; continue; }
+    if (s.state === 'going') {
+      s.state = 'flying'; s.age = 0; s.tilt = s.turn % 6.2832; if (s.tilt > 3.1416) s.tilt -= 6.2832;
+      s.x = head.x; s.y = head.y; s.long = s.out;
+      s.vx = s.dir*(70 + Math.random()*330); s.vy = 70 - Math.random()*260; s.pace = 30 + Math.random()*95; s.rise = -26 + Math.random()*44; s.fly = .42 + Math.random()*.26; s.sway = Math.random()*6.28; s.life = 5 + Math.random()*3;
+    }
+    s.age += dt;
+    const w = windAt(Math.min(1, Math.max(0, s.x/W)), Math.min(1, Math.max(0, s.y/H)));
+    s.vx += (s.dir*s.pace + w*230 + Math.sin(t*1.1 + s.sway)*26 - s.vx)*.8*dt;
+    s.vy += (s.rise + Math.sin(t*1.5 + s.sway)*24 - s.vy)*.9*dt;
+    s.x += s.vx*dt; s.y += s.vy*dt;
+    s.tilt += (Math.max(-.6, Math.min(.6, s.vx*.003)) + Math.sin(t*1.8 + s.sway)*.14 - s.tilt)*1.6*dt;
+    s.long += (s.fly - s.long)*2.6*dt;
+    if (s.age > s.life || s.x < -80 || s.x > W + 80) { s.state = 'gone'; s.wait = 1.5 + Math.random()*3; }
+  }
+}
+function drawDandelion() {
+  ink.clearRect(0, 0, innerWidth, innerHeight);
+  const a = head.rest + head.lean, tall = head.len/(1 - STEM.top[1]);
+  head.x = head.bx + Math.sin(a)*head.len; head.y = head.by - Math.cos(a)*head.len;
+  if (STEM.img.naturalWidth) {
+    const w = tall*STEM.img.naturalWidth/STEM.img.naturalHeight;
+    ink.save(); ink.translate(head.bx, head.by); ink.rotate(a); ink.globalAlpha = .95;
+    ink.drawImage(STEM.img, -w*STEM.top[0], -tall, w, tall); ink.restore();
+  }
+  const left = seeds.reduce((n, s) => n + (s.state === 'home' ? s.grow : 0), 0)/seeds.length;
+  const glow = ink.createRadialGradient(head.x, head.y, 0, head.x, head.y, head.r*1.12);
+  glow.addColorStop(0, `rgba(255,252,246,${.5*left})`); glow.addColorStop(.75, `rgba(250,246,250,${.34*left})`); glow.addColorStop(1, 'rgba(250,246,250,0)');
+  ink.fillStyle = glow; ink.beginPath(); ink.arc(head.x, head.y, head.r*1.12, 0, 7); ink.fill();
+  for (const s of seeds) {
+    const img = SEED[s.pic]; if (!img.naturalWidth) continue;
+    const free = s.state === 'flying'; if (s.state === 'gone') continue;
+    const long = free ? s.long : s.out*s.grow, tallS = Math.max(.16, long)*head.r*1.04*s.size;
+    const wide = head.r*.88*img.naturalWidth/img.naturalHeight*s.size*(free ? Math.min(1, s.long/.95) : s.grow);
+    ink.save(); ink.translate(free ? s.x : head.x, free ? s.y : head.y); ink.rotate(free ? s.tilt : s.turn + head.lean);
+    ink.globalAlpha = free ? Math.min(1, (s.life - s.age)/1.2, 1)*.95 : .8*s.grow;
+    ink.drawImage(img, -wide/2, -tallS, wide, tallS); ink.restore();
+  }
+}
+
+// The links, each carried by a few seeds. x, y: place on a wide screen; px, py: on a phone.
+const CONTACTS = [
+  ['resume',   LINKS.resume,                              '51%', '34svh', '74%', '33svh'],
+  ['email me', LINKS.email && 'mailto:' + LINKS.email,    '40%', '43svh', '62%', '43svh'],
+  ['LinkedIn', LINKS.linkedin,                            '51.5%', '53svh', '77%', '53svh'],
+  ['GitHub',   LINKS.github,                              '39%', '60svh', '61%', '63svh'],
+].map(([words, to, x, y, px, py], i) => {
+  const li = document.createElement('li');
+  for (const [k, v] of Object.entries({x, y, px, py})) li.style.setProperty('--' + k, v);
+  [-30, 3, 33].forEach((turn, n) => { const im = new Image(); im.src = `images/seed-${n + 1}.webp`; im.alt = ''; im.style.setProperty('--r', turn + 'deg'); li.append(im); });
+  const pill = document.createElement(to ? 'a' : 'span'); pill.className = 'pill'; pill.textContent = words;
+  if (to) { pill.href = to; if (/^https?:/.test(to)) { pill.target = '_blank'; pill.rel = 'noopener'; } }
+  else pill.title = 'coming soon';
+  li.append(pill); document.getElementById('contacts').append(li);
+  return {li, i, a:0, v:0};
+});
+function floatContacts(dt, t) {
+  for (const c of CONTACTS) {
+    const r = c.at, w = r ? windAt(Math.min(1, r[0]/innerWidth), Math.min(1, Math.max(0, (r[1] - scrollY)/innerHeight))) : 0;
+    c.v += ((w - c.a)*9 - c.v*2.6)*dt; c.a += c.v*dt;
+    c.li.style.transform = `translate3d(${c.a*20 + Math.sin(t*.7 + c.i*2)*4}px,${Math.sin(t*.9 + c.i*1.7)*6 - Math.abs(c.a)*8}px,0) rotate(${c.a*.09}rad)`;
+  }
+}
+const placeContacts = () => CONTACTS.forEach(c => { c.at = [c.li.offsetLeft, c.li.offsetTop]; });
+
+// The note opens in the visitor's own email app, already written, so no server is needed.
+const note = document.getElementById('note'), noteStatus = document.getElementById('note-status');
+note.addEventListener('submit', e => {
+  e.preventDefault(); bigBreath();
+  const {name, email, wish:text} = Object.fromEntries(new FormData(note));
+  if (!LINKS.email) { noteStatus.textContent = 'notes aren’t switched on yet, so this one wasn’t sent. try again soon!'; return; }
+  noteStatus.textContent = 'opening your email app. press send there and it’s on its way.';
+  location.href = `mailto:${LINKS.email}?subject=${encodeURIComponent('a wish from ' + name)}&body=${encodeURIComponent(text + '\n\n' + name + '\n' + email)}`;
+});
+
+// ---- moving between pages: the part of the address after # picks the page ----
+function show(first) {
+  const view = location.hash === '#say-hi' ? 'say-hi' : 'home', changed = document.body.dataset.view !== view;
+  document.body.dataset.view = view;
+  document.title = view === 'say-hi' ? 'Say hi | Rishika' : 'Rishika';
+  for (const a of document.querySelectorAll('nav a')) a.hash === '#' + view && view !== 'home' ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  if (view === 'say-hi') { rootDandelion(); placeContacts(); drawDandelion(); } else air();
+  if (changed && first !== true) { scrollTo(0, 0); const h = document.querySelector(`#page-${view} h1`); h.tabIndex = -1; h.focus({preventScroll:true}); }
+}
+addEventListener('hashchange', show);
+addEventListener('resize', () => { settle(); show(true); });
+for (const im of [STEM.img, ...SEED]) im.addEventListener('load', () => { if (still.matches && document.body.dataset.view === 'say-hi') drawDandelion(); });
+
+let before = 0;
+function live(ms) {
+  if (still.matches) return FLOCK.forEach(b => pose(b, .85, 0));
+  const dt = Math.min(.05, (ms - before)/1000), t = ms/1000; before = ms;
+  flutter(dt, t);
+  if (document.body.dataset.view === 'say-hi') { moveSeeds(dt, t); drawDandelion(); floatContacts(dt, t); }
+  requestAnimationFrame(live);
+}
+still.addEventListener('change', () => { if (!still.matches) requestAnimationFrame(live); });
+settle(); show(true); live(0);
+document.fonts.ready.then(air);
 }
 </script>
 </body>
