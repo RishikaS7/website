@@ -14,8 +14,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--mist);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
-#sky,#field,#wish,#breeze{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#sky{object-fit:cover;object-position:50% 100%}
+#sky,#hills,#field,#wish,#breeze{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky,#hills{object-fit:cover;object-position:50% 100%}
+#hills{opacity:.75}                          /* the far mountains, lake and trees: lower is fainter */
 #heavens{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(rgb(146 124 212/.4),rgb(176 146 218/.27) 42%,rgb(222 164 200/.2) 70%,rgb(150 130 180/.14))}
 #heavens img{position:absolute;height:auto}
 .moon{width:clamp(64px,8vw,124px);right:clamp(30px,11vw,190px);top:clamp(88px,15vh,140px);opacity:.6}
@@ -143,8 +144,9 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
 @media(min-width:1400px){#sheet{margin-top:46px}}      /* room for the butterfly beside the menu */
 @media(max-width:700px){.parts{grid-template-columns:1fr}#sheet dl{grid-template-columns:1fr}#sheet{border-radius:26px}}
 /* ---- about ---- */
+[data-view=about] #hills{opacity:.35}                   /* fainter here, so the timeline is easy to read */
 [data-view=about] :is(.moon,.c2){display:none}         /* the moons on this page tell the story */
-#page-about{padding:clamp(14px,4vh,40px) 20px 34vh}
+#page-about{padding:clamp(14px,4vh,40px) 20px 34vh;overflow:clip}
 #page-about h1{font-size:clamp(36px,4.6vw,64px)}
 #page-about :is(p,h2,h3){margin:0;color:inherit}
 #page-about :is(h2,h3){font:400 22px/1.25 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;letter-spacing:-.01em}
@@ -153,13 +155,23 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
 #intro img{box-shadow:0 8px 28px rgb(84 62 130/.2)}
 #bio{max-width:660px;text-align:left;display:grid;gap:16px}
 #bio p{max-width:none;line-height:1.6;text-wrap:pretty}
-#moons{--m:88px;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,250px));justify-content:center;gap:28px;margin:clamp(44px,7vh,68px) 0 0;padding:0}
-#moons li{position:relative}
-#moons img{display:block;width:var(--m);height:var(--m);margin:0 auto 14px}
-#moons li+li::before{content:"";position:absolute;top:calc(var(--m)/2);right:calc(50% + var(--m)/2 + 14px);width:calc(100% - var(--m));border-top:1.2px solid rgb(98 69 143/.35)}
-#moons p{font-size:16px;line-height:1.55}
-#moons .when{color:var(--plum);font-size:14px;font-weight:500}
-#moons h2{margin:4px 0 6px}
+/* The moons ride over an arch; the script below places them. */
+#moons{position:relative;max-width:1100px;margin:clamp(44px,7vh,68px) auto 0;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+#moons.held-by-hand{cursor:grabbing}
+#moons canvas{position:absolute;left:0;top:-6px;pointer-events:none}
+#moons ul{list-style:none;margin:0;padding:0}
+#moons li{position:absolute;left:50%;top:0;width:0;height:0;will-change:transform,opacity}
+#moons .ball{position:absolute;border-radius:50%;transform:translate(-50%,-50%);cursor:pointer}
+#moons .words{position:absolute;left:0;top:0;width:290px;margin-left:-145px;cursor:pointer}
+#moons li.now :is(.ball,.words){cursor:inherit}
+#moons .when{color:var(--plum);font-size:14px;font-weight:500;line-height:1.5}
+#moons h2{margin:2px 0 4px}
+#moons .line{font-size:16px;line-height:1.5}
+#moons button{position:absolute;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgb(255 252 247/.88);color:var(--ink);box-shadow:0 3px 12px rgb(84 62 130/.12);cursor:pointer;transition:background-color .2s,transform .16s ease-out}
+#moons button:hover{background:#fffcf7}
+#moons button:active{transform:scale(.95)}
+#moons button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#moons button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #ask{margin:52px auto 0}
 #ask h2{font-size:28px}
 #ask p{margin:8px auto 20px;max-width:32em}
@@ -177,28 +189,18 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
   #intro>:first-child{height:clamp(168px,28.5vh,264px);width:auto;aspect-ratio:5/6}
   #bio{gap:clamp(8px,1.4vh,16px)}
   #bio p{font-size:clamp(16px,2.1vh,19px);line-height:1.5}
-  #moons{--m:clamp(54px,8.6vh,88px);grid-template-columns:repeat(4,minmax(0,290px));margin-top:clamp(16px,3.4vh,40px)}
-  #moons img{margin-bottom:clamp(6px,1vh,12px)}
-  #moons li>p:last-child{font-size:15px;line-height:1.5}
-  #moons h2{margin:2px 0 4px}
+  #moons{margin-top:clamp(16px,3.4vh,40px)}
   #ask{margin-top:clamp(14px,2.8vh,36px)}
-}
-@media(max-width:960px){
-  #moons{grid-template-columns:repeat(2,minmax(0,270px));gap:40px 28px}
-  #moons li+li::before{display:none}
 }
 @media(max-width:700px){
   #intro{flex-direction:column;gap:26px}#intro>:first-child{width:180px;height:216px}
-  #moons{grid-template-columns:minmax(0,380px);gap:28px}
-  #moons li{text-align:left;padding-left:84px}
-  #moons img{position:absolute;left:0;top:2px;width:64px;height:64px}
-  #moons p{margin:0;max-width:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body data-view="home">
 <img id="sky" src="images/sky.webp" alt="">
+<img id="hills" src="images/hills.webp" alt="">
 <div id="heavens">
   <img class="moon" src="images/moon.webp" alt="">
   <img class="cloud c1" src="images/cloud-1.webp" alt="">
@@ -220,7 +222,7 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
 <main id="page-about">
   <h1>a little about me</h1>
   <div id="intro"><div id="bio"></div></div>
-  <ul id="moons"></ul>
+  <div id="moons" role="group" aria-label="timeline"></div>
   <div id="ask"></div>
 </main>
 <main id="page-projects">
@@ -269,11 +271,11 @@ const ABOUT = {
     'Right now I build tools for a student society of 600+ members, help teach data science classes, and research how science funding builds over a career. I love seeing people use what I made.',
     'When I’m not at a laptop I’m baking, hunting for earrings, or doing my nails.',
   ],
-  moons: [                                          // picture, when, what, a line about it
-    ['images/phase-1.webp', 'september 2025', 'DS3 student society', 'Software developer and UI designer. Internal tools, and free sites for campus clubs.'],
-    ['images/phase-2.webp', 'september 2026', 'Instructional Assistant', 'Teaching DSC 10 and DSC 80 in small groups, with lots of Pandas.'],
-    ['images/phase-3.webp', 'october 2026', 'Kryazhimskiy Lab', 'Research on 169,908 NIH grants, to see how funding builds over a career.'],
-    ['images/phase-4.webp', 'june 2028', 'Graduation', 'B.S. in data science, minor in math.'],
+  moons: [                                          // when, what, a line about it. Add as many as you like; the moon fills up from first to last.
+    ['september 2025', 'DS3 student society', 'Software developer and UI designer. Internal tools, and free sites for campus clubs.'],
+    ['september 2026', 'Instructional Assistant', 'Teaching DSC 10 and DSC 80 in small groups, with lots of Pandas.'],
+    ['october 2026', 'Kryazhimskiy Lab', 'Research on 169,908 NIH grants, to see how funding builds over a career.'],
+    ['june 2028', 'Graduation', 'B.S. in data science, minor in math.'],
   ],
   ask: [],      // words above the say hi button, as ['heading', 'sentence']. Saved for later:
   // ask: ['looking for an intern?', 'I’m looking for internships until I graduate in June 2028. If you have one in mind, or just want to talk cookies, come say hi.'],
@@ -694,7 +696,107 @@ function beatWings(h, dt, t) {
 // ---- about ----
 document.getElementById('bio').innerHTML = ABOUT.bio.map(x => `<p>${x}</p>`).join('');
 document.getElementById('bio').insertAdjacentHTML('beforebegin', ABOUT.photo ? slotOr(ABOUT.photo, 'Rishika') : slotOr('', 'your photo'));
-document.getElementById('moons').innerHTML = ABOUT.moons.map(([src, when, what, line]) => `<li><img src="${src}" alt=""><p class="when">${when}</p><h2>${what}</h2><p>${line}</p></li>`).join('');
+
+// The timeline: a ring of moons turning over an arch. The one on top shows its words.
+const ring = document.getElementById('moons'), MOONS = ABOUT.moons.length;
+ring.innerHTML = `<canvas aria-hidden="true"></canvas><ul>${ABOUT.moons.map(([when, what, line]) => `<li><div class="ball"></div><div class="words"><p class="when">${when}</p><h2>${what}</h2><p class="line">${line}</p></div></li>`).join('')}</ul>
+  <button type="button" aria-label="earlier"><svg viewBox="0 0 18 18"><path d="M11 3 5 9l6 6"/></svg></button><button type="button" aria-label="later"><svg viewBox="0 0 18 18"><path d="m7 3 6 6-6 6"/></svg></button>`;
+const ringInk = ring.querySelector('canvas').getContext('2d'), arrows = ring.querySelectorAll('button');
+const stops = [...ring.querySelectorAll('li')].map(li => ({li, ball:li.querySelector('.ball'), words:li.querySelector('.words'), line:li.querySelector('.line')}));
+const arch = {w:0, m:88, rx:380, ry:110, wide:true, pos:0, to:0, v:0};
+const FULL_MOON = new Image(); FULL_MOON.onload = () => { shaded.clear(); drawMoons(); }; FULL_MOON.src = 'images/moon.webp';
+const clamp01 = x => Math.min(1, Math.max(0, x)), around = d => d - MOONS*Math.round(d/MOONS);
+// How far round the month each moon is: 0 new, .5 full. The first is a crescent, the last is full.
+const phaseOf = i => .165 + .335*(MOONS > 1 ? i/(MOONS - 1) : 1)**1.6;
+// One moon with its shadow, kept so each phase is only worked out once.
+const shaded = new Map();
+function moonAt(phase) {
+  const key = Math.round(phase*120) % 120; if (shaded.has(key)) return shaded.get(key);
+  const N = 200, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), mask = g.createImageData(N, N), a = key/120*2*Math.PI, lx = Math.sin(a), lz = -Math.cos(a);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + .5)/N*2 - 1, y = (j + .5)/N*2 - 1, z = Math.sqrt(Math.max(0, 1 - x*x - y*y));
+    const lit = clamp01((x*lx + z*lz + .1)/.26);
+    mask.data[(j*N + i)*4 + 3] = 255*(.2 + .8*lit*lit*(3 - 2*lit));
+  }
+  g.putImageData(mask, 0, 0); g.globalCompositeOperation = 'source-in'; g.drawImage(FULL_MOON, 0, 0, N, N);
+  shaded.set(key, c); return c;
+}
+// Over the top of the arch, then straight down its sides. d is how many moons away from the top.
+function onArch(d) {
+  const a = Math.min(1, Math.abs(d))*Math.PI/2;
+  return [Math.sign(d)*Math.sin(a)*arch.rx, arch.m/2 + (1 - Math.cos(a) + Math.max(0, Math.abs(d) - 1)*1.4)*arch.ry];
+}
+const showing = d => 1 - clamp01((Math.abs(d) - 1.02)/.3);
+function drawMoons() {
+  if (!arch.w) return;
+  const g = ringInk, mid = arch.w/2, top = 6;
+  g.clearRect(0, 0, arch.w, arch.h);
+  g.lineWidth = 1.2; g.strokeStyle = 'rgb(98 69 143/.22)'; g.beginPath();
+  for (let d = -1; d <= 1.001; d += .04) { const [x, y] = onArch(d); g.lineTo(mid + x, top + y); } g.stroke();
+  const put = (d, i, size) => {
+    const see = showing(d); if (see <= 0) return;
+    const [x, y] = onArch(d), X = mid + x, Y = top + y, R = size/2;
+    g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.beginPath(); g.arc(X, Y, R + 5, 0, 7); g.fill();   // the line stops short of each moon
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = see;
+    if (FULL_MOON.naturalWidth) g.drawImage(moonAt(phaseOf(i)), X - R, Y - R, size, size);
+    g.globalAlpha = 1;
+  };
+  stops.forEach((s, i) => {
+    const d = around(i - arch.pos), near = Math.max(0, 1 - Math.abs(d)), size = arch.m*(.62 + .38*near), [x, y] = onArch(d), see = showing(d);
+    put(d, i, size);
+    const far = Math.abs(d), top = clamp01(1.15 - far*4);
+    const words = see*Math.max(top, arch.wide ? clamp01(far*4 - 2.9) : 0);   // words fade while they travel; on a phone only the top moon has room for them
+    s.li.style.transform = `translate3d(${x}px,${y}px,0)`;
+    s.li.style.pointerEvents = see > .5 ? '' : 'none'; s.li.classList.toggle('now', near > .5);
+    s.ball.style.width = s.ball.style.height = Math.max(44, size) + 'px';
+    s.words.style.transform = `translateY(${size/2 + 8}px)`; s.words.style.opacity = words; s.words.style.pointerEvents = words > .5 ? '' : 'none';
+    s.line.style.opacity = far < .5 ? 1 : 0;
+  });
+}
+function placeMoons() {
+  const w = ring.clientWidth; if (!w) return;
+  arch.w = w; arch.wide = w >= 880;
+  arch.m = arch.wide ? Math.min(100, Math.max(60, innerHeight*.1)) : 88;
+  arch.rx = arch.wide ? Math.min(360, w/2 - 118) : Math.min(260, w/2 - 32); arch.ry = arch.m*(arch.wide ? 1.55 : .72);
+  arch.h = arch.m*1.5 + arch.ry*1.6 + 12;
+  const c = ringInk.canvas, dpr = Math.min(2, devicePixelRatio || 1), text = Math.min(290, w - 112);
+  c.width = Math.round(w*dpr); c.height = Math.round(arch.h*dpr); c.style.width = w + 'px'; c.style.height = arch.h + 'px'; ringInk.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (const s of stops) { s.words.style.width = text + 'px'; s.words.style.marginLeft = -text/2 + 'px'; }
+  ring.style.height = arch.m + 8 + Math.max(...stops.map(s => s.words.offsetHeight)) + 'px';
+  arrows.forEach((b, i) => { b.style.marginLeft = (i ? 1 : -1)*(arch.wide ? 188 : w/2 - 24) - 22 + 'px'; b.style.top = arch.m + (arch.wide ? 56 : 84) + 'px'; });
+  drawMoons();
+}
+function turnTo(to) { arch.to = to; if (still.matches) { arch.pos = to; arch.v = 0; drawMoons(); } }
+function turnMoons(dt) {
+  if (hand && hand.moved || arch.pos === arch.to) return;
+  arch.v += ((arch.to - arch.pos)*60 - arch.v*15.5)*dt; arch.pos += arch.v*dt;      // settles without a bounce
+  if (Math.abs(arch.to - arch.pos) < .0005 && Math.abs(arch.v) < .005) { arch.pos = arch.to; arch.v = 0; }
+  drawMoons();
+}
+arrows.forEach((b, i) => b.addEventListener('click', () => turnTo(Math.round(arch.to) + (i ? 1 : -1))));
+ring.addEventListener('keydown', e => { const way = {ArrowLeft:-1, ArrowRight:1}[e.key]; if (way) { e.preventDefault(); turnTo(Math.round(arch.to) + way); } });
+stops.forEach((s, i) => s.li.addEventListener('click', () => { if (!dragged) turnTo(arch.to + around(i - arch.to)); }));
+// Drag or swipe to turn the ring by hand.
+let hand = null, dragged = false;
+ring.addEventListener('pointerdown', e => { dragged = false; if (e.button || e.target.closest('button')) return; hand = {id:e.pointerId, x:e.clientX, from:arch.pos, last:e.clientX, t:e.timeStamp, speed:0, moved:false}; });
+ring.addEventListener('pointermove', e => {
+  if (!hand || e.pointerId !== hand.id) return;
+  if (!hand.moved) {
+    if (Math.abs(e.clientX - hand.x) < 6) return;
+    hand.moved = dragged = true; hand.x = e.clientX; hand.from = arch.pos; ring.setPointerCapture(e.pointerId); ring.classList.add('held-by-hand');
+  }
+  hand.speed += ((e.clientX - hand.last)/Math.max(8, e.timeStamp - hand.t) - hand.speed)*.5; hand.last = e.clientX; hand.t = e.timeStamp;
+  arch.pos = hand.from - (e.clientX - hand.x)/arch.rx; arch.v = 0; drawMoons();
+});
+const letGo = e => {
+  if (!hand || e.pointerId !== hand.id) return;
+  const h = hand; hand = null; ring.classList.remove('held-by-hand'); if (!h.moved) return;
+  const speed = e.timeStamp - h.t > 80 ? 0 : -h.speed*1000/arch.rx;                   // a flick carries on to the next moon
+  arch.v = Math.max(-6, Math.min(6, speed)); turnTo(Math.round(arch.pos + Math.max(-.6, Math.min(.6, speed*.2))));
+};
+ring.addEventListener('pointerup', letGo); ring.addEventListener('pointercancel', letGo);
+
 document.getElementById('ask').innerHTML = `${ABOUT.ask.length ? `<h2>${ABOUT.ask[0]}</h2><p>${ABOUT.ask[1]}</p>` : ''}<div class="buttons"><a href="#say-hi">say hi</a></div>`;
 
 const placeCards = () => CARDS.forEach(c => { c.at = [c.el.offsetLeft + c.el.offsetWidth/2, c.el.offsetTop + 80]; });
@@ -896,6 +998,7 @@ function show(first) {
   document.title = project ? `${project.name} | Rishika` : TITLES[view] || 'Rishika';
   if (project && changed) openRecipe(project);
   if (view === 'projects') placeCards();
+  if (view === 'about') placeMoons();
   if (view === 'say-hi') { rootDandelion(); placeContacts(); drawDandelion(); } else air();
   if (changed && first !== true) {
     scrollTo(0, 0);
@@ -918,12 +1021,13 @@ function live(ms) {
   flutter(dt, t); drawLines(dt); duck += (duckTo() - duck)*Math.min(1, 12*dt);
   if (document.body.dataset.view === 'say-hi') { moveSeeds(dt, t); drawDandelion(); floatContacts(dt, t); }
   if (document.body.dataset.view === 'projects') swayCards(dt, t);
+  if (document.body.dataset.view === 'about') turnMoons(dt);
   if (sheetHolder && document.body.dataset.view === 'recipe') beatWings(sheetHolder, dt, t);
   requestAnimationFrame(live);
 }
 still.addEventListener('change', () => { if (!still.matches) requestAnimationFrame(live); });
 settle(); show(true); live(0);
-document.fonts.ready.then(() => { air(); placeCards(); });
+document.fonts.ready.then(() => { air(); placeCards(); placeMoons(); });
 }
 </script>
 </body>
