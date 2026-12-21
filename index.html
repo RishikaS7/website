@@ -240,6 +240,17 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
 #book .picture>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #book .picture>p{color:var(--plum);font-size:max(12px,14*var(--u));font-weight:500}
 #book .page.photo>.recipe{display:none}
+/* A fact with steps: a longer list on the left, a smaller photo with the method under it on the right. */
+#book .full .top{margin-bottom:calc(16*var(--u))}
+#book .full h2{font-size:calc(48*var(--u))}
+#book .recipe.full .line{margin-top:calc(8*var(--u));padding-bottom:calc(12*var(--u));font-size:max(12px,16.5*var(--u));white-space:nowrap}
+#book .recipe.full .small.list{margin:calc(13*var(--u)) 0 calc(4*var(--u))}
+#book .recipe.full dl div{font-size:max(11.5px,17*var(--u));line-height:1.2;padding:calc(1.6*var(--u)) 0}
+#book .photo.full{display:flex;flex-direction:column;padding-bottom:calc(56*var(--u))}
+#book .full .picture{flex:1;height:auto;min-height:0}
+#book ol{list-style:none;margin:calc(5*var(--u)) 0 0;padding:0;counter-reset:step}
+#book li{position:relative;padding:calc(2.5*var(--u)) 0 calc(2.5*var(--u)) calc(26*var(--u));font-size:max(12.5px,16*var(--u));line-height:1.35;counter-increment:step;text-wrap:pretty}
+#book li::before{content:counter(step);position:absolute;left:0;color:var(--plum);font:italic 400 1.1em/1.23 Fraunces,Georgia,serif}
 #reader{position:relative;display:flex;justify-content:space-between;align-items:center;width:min(100%,100vw - 48px,1080px,(100svh - var(--room))*1.6516);min-width:min(100%,560px);margin:10px auto 0;font:italic 400 19px/1.3 Fraunces,Georgia,serif}
 #reader>span{flex:1;transition:opacity .3s}#reader>:first-child{text-align:left}#reader>:last-child{text-align:right}
 #reader.closed>span{opacity:0}
@@ -265,6 +276,13 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
   #book .line,#book dl div{font-size:16px}#book .recipe .line{margin-top:8px;padding-bottom:12px}
   #book .recipe .small.list{margin:12px 0 4px}#book dl div{padding:3px 0}
   #book .foot{bottom:14px}#book .photo .foot{right:24px}
+  /* A fact with steps is longer than a phone page, so that page scrolls. */
+  #book .photo.full{display:block;overflow-y:auto;overscroll-behavior:contain;padding-bottom:26px;background:linear-gradient(90deg,rgb(76 58 120/.24),rgb(76 58 120/.07) 6%,transparent 18%) #fffcf7}
+  #book .photo.full::after,#book .photo.full::before,#book .photo.full>.foot{display:none}
+  #book .photo.full .picture{height:230px}
+  #book .photo.full h2{font-size:clamp(30px,9.4cqw,40px)}
+  #book .page.photo.full>.recipe{padding-bottom:0;background:none}
+  #book .method{margin-top:20px}#book li{padding:4px 0 4px 26px;font-size:16px}
   #reader{margin-top:6px}#reader button{padding:0 8px;font-size:16px}#reader svg{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -360,6 +378,7 @@ const ABOUT = {
 
 // ---- YOUR COOKBOOK: every two pages are one fun fact, in this order. ----
 // title is two lines; the second is the purple one. list is what sits on the dotted lines: ['left', 'right'].
+// steps is optional: a numbered method that sits under the photo, in place of the caption.
 // photo: put a picture in the images folder and write its path here, like 'images/my-bake.webp'.
 // Left empty, the page shows a plain box in the color below. Copy a whole block to add a fact, or delete one.
 const COOKBOOK = {
@@ -367,11 +386,21 @@ const COOKBOOK = {
   line:  'fun facts about me',
   facts: [
     {
-      name: 'baking',    title: ['i’m usually', 'baking'],
-      line: 'What you love to bake goes here.',
+      name: 'baking',    title: ['i’m usually', 'baking cookies'],
+      line: 'My favorite brown butter chocolate chip cookies.',
       heading: 'you will need',
-      list: [['first ingredient', 'how much'], ['second ingredient', 'how much'], ['third ingredient', 'how much'], ['fourth ingredient', 'how much']],
-      photo: '', photoOf: 'a photo of a bake', caption: 'A caption for your photo.',
+      list: [
+        ['butter', '168 g'], ['brown sugar', '210 g'], ['white sugar', '50 g'], ['eggs, room temp', '1 egg + 1 yolk'], ['vanilla', '1 tbsp'],
+        ['flour', '210 g'], ['baking soda', '¾ tsp'], ['baking powder', '½ tsp'], ['espresso', '½ tsp'], ['salt', '¾ tsp'], ['chocolate bar, chopped', '1'],
+      ],
+      steps: [
+        'Brown the butter, stir in 6 grams of water and the espresso, then let it cool.',
+        'Whisk in both sugars, then the eggs and vanilla.',
+        'Stir the dry ingredients together, mix them in, and fold in the chocolate.',
+        'Freeze the dough for 30 minutes, or overnight.',
+        'Bake at 350°F for about 10 minutes.',
+      ],
+      photo: 'images/my-cookies.webp', photoOf: 'four brown butter chocolate chip cookies with melted chocolate', caption: '',
       color: '#f9dcdc',
     },
     {
@@ -947,9 +976,10 @@ function bindBook() {
   const recipe = (f, i, tag = 'div', more = '') => `<${tag} class="page recipe${more}"><div class="top"><span class="small">no. ${String(i + 1).padStart(2, '0')} · ${f.name}</span><span class="num">${i + 1} of ${LAST}</span></div>
     <h2${f.title[0].length > 16 ? ' class="long"' : ''}>${f.title[0]} <em>${f.title[1]}</em></h2><p class="line">${f.line}</p>
     ${f.list.length ? `<p class="small list">${f.heading}</p><dl>${f.list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}<span class="num foot">${i*2 + 2}</span></${tag}>`;
-  const photo = (f, i) => `<div class="page photo" style="--tint:${f.color}"><div class="picture">${f.photo ? `<img src="${f.photo}" alt="${f.photoOf}">` : `<p>${f.photoOf}</p>`}</div>
-    <p class="small">photo ${i + 1}</p><p class="line caption">${f.caption}</p>${onePage.matches ? recipe(f, i) : ''}<span class="num foot">${onePage.matches ? i + 1 : i*2 + 3}</span></div>`;
-  const back = i => onePage.matches ? '' : recipe(FACTS[i], i, 'div', i ? '' : ' stack');
+  const method = f => f.steps ? `<section class="method"><p class="small">method</p><ol>${f.steps.map(x => `<li>${x}</li>`).join('')}</ol></section>` : '';
+  const photo = (f, i) => `<div class="page photo${f.steps ? ' full' : ''}" style="--tint:${f.color}"><div class="picture">${f.photo ? `<img src="${f.photo}" alt="${f.photoOf}">` : `<p>${f.photoOf}</p>`}</div>
+    ${f.steps ? '' : `<p class="small">photo ${i + 1}</p><p class="line caption">${f.caption}</p>`}${onePage.matches ? recipe(f, i) : ''}${method(f)}<span class="num foot">${onePage.matches ? i + 1 : i*2 + 3}</span></div>`;
+  const back = i => onePage.matches ? '' : recipe(FACTS[i], i, 'div', (i ? '' : ' stack') + (FACTS[i].steps ? ' full' : ''));
   book.innerHTML = `<div class="board"><div class="page stack"></div><div class="last">${photo(FACTS[LAST - 1], LAST - 1)}</div></div>` + FACTS.map((f, i) => `<div class="leaf">
     ${i ? `<div class="face front">${photo(FACTS[i - 1], i - 1)}</div>` : `<div class="face front cover"><b>${COOKBOOK.title[0]} <em>${COOKBOOK.title[1]}</em></b><p class="line">${COOKBOOK.line}</p></div>`}
     <div class="face back${i ? '' : ' lining'}">${back(i)}</div></div>`).join('');
@@ -986,6 +1016,8 @@ function turnPages(dt) {
 const wheel = {last:0, size:0, sum:0, turned:0, ready:true};
 kitchen.addEventListener('wheel', e => {
   if (e.ctrlKey || document.documentElement.scrollHeight > innerHeight + 12) return;       // zooming, or a window too short to fit the book
+  const inner = onePage.matches && e.target.closest('.full');                             // a long phone page scrolls first, then turns
+  if (inner && (e.deltaY > 0 ? inner.scrollTop + inner.clientHeight < inner.scrollHeight - 2 : inner.scrollTop > 2)) { wheel.last = wheel.turned = e.timeStamp; wheel.ready = false; return; }
   e.preventDefault();
   const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX)*(e.deltaMode ? 30 : 1), size = Math.abs(d), now = e.timeStamp, since = now - wheel.turned;
   if (now - wheel.last > 140 && (size >= wheel.size || since > 700) || since > 500 && size > wheel.size*1.5 + 4 || since > 800 && size >= wheel.size && size > 60) { wheel.ready = true; wheel.sum = 0; }
