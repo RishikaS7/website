@@ -60,7 +60,7 @@ main p{margin:0 auto;max-width:34em;color:var(--soft);font-size:clamp(16px,1.35v
 @media(max-height:560px){main{padding-top:0}}
 /* ---- which page is showing ---- */
 main{display:none}
-[data-view=home] #page-home,[data-view=say-hi] #page-say-hi,[data-view=projects] #page-projects,[data-view=recipe] #page-recipe,[data-view=about] #page-about{display:block}
+[data-view=home] #page-home,[data-view=say-hi] #page-say-hi,[data-view=projects] #page-projects,[data-view=recipe] #page-recipe,[data-view=about] #page-about,[data-view=fun-facts] #page-fun-facts{display:block}
 main:focus,h1:focus{outline:none}
 main{animation:arrive .6s ease-out}
 @keyframes arrive{from{opacity:0;transform:translateY(8px)}}
@@ -99,7 +99,7 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
 }
 
 /* ---- projects: paper cards, each held up by a butterfly ---- */
-:is([data-view=projects],[data-view=recipe],[data-view=about]) #near{display:none}
+:is([data-view=projects],[data-view=recipe],[data-view=about],[data-view=fun-facts]) #near{display:none}
 #page-projects,#page-recipe,#page-about{--plum:#62458f}
 #page-projects{padding:clamp(14px,4vh,40px) 20px 56px}
 #page-projects h1{font-size:clamp(38px,4.6vw,64px)}
@@ -195,6 +195,78 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
 @media(max-width:700px){
   #intro{flex-direction:column;gap:26px}#intro>:first-child{width:180px;height:216px}
 }
+/* ---- fun facts: a cookbook ---- */
+[data-view=fun-facts] .c2{display:none}
+[data-view=fun-facts] .moon{right:clamp(8px,2.2vw,40px)}
+#page-fun-facts{--plum:#62458f;--room:200px;padding:0 16px;min-height:calc(100svh - 92px);touch-action:pan-y}
+#page-fun-facts .unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#book{position:relative;width:min(100vw - 48px,1080px,(100svh - var(--room))*1.6516);min-width:560px;aspect-ratio:1024/620;margin:0 auto;container-type:inline-size;perspective:3000px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#book *{--u:calc(100cqw/1024)}                       /* 1 of the 1024 units the book is drawn in */
+#book .board,#book .leaf{position:absolute;top:0;left:50%;width:50%;height:100%}
+#book .board{background:#7e63b3;border-radius:0 10px 10px 0;box-shadow:0 14px 44px rgb(84 62 130/.24)}
+#book .leaf{transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+#book .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#book .back{transform:rotateY(180deg)}
+#book .lining{background:#7e63b3;border-radius:10px 0 0 10px;box-shadow:0 14px 44px rgb(84 62 130/.24)}
+#book .page{position:absolute;inset:calc(12*var(--u)) calc(12*var(--u)) calc(12*var(--u)) 0;overflow:hidden;background:#fffcf7}
+#book .recipe{inset:calc(12*var(--u)) 0 calc(12*var(--u)) calc(12*var(--u))}
+#book .page::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(76 58 120/.24),rgb(76 58 120/.07) 6%,transparent 18%)}
+#book .recipe::after{background:linear-gradient(270deg,rgb(76 58 120/.24),rgb(76 58 120/.07) 6%,transparent 18%)}
+#book .stack{overflow:visible;box-shadow:3px 1px #f1e9f3,6px 2px #ddd0ea}
+#book .stack.recipe{box-shadow:-3px 1px #f1e9f3,-6px 2px #ddd0ea}
+#book :is(.cover,.lining)::after,#book .leaf .face>.page::before{content:"";z-index:1;position:absolute;inset:0;pointer-events:none;background:#3a2a62;opacity:var(--shade,0)}
+#book .cover{background:url(images/book-cover.webp) 50%/cover;border-radius:0 10px 10px 0;box-shadow:0 14px 44px rgb(84 62 130/.24);display:grid;place-content:center;text-align:center;color:var(--ink);overflow:hidden}
+#book .cover::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(22*var(--u));background:rgb(126 99 179/.35)}
+#book :is(h2,p,dl,dd){margin:0;max-width:none;color:inherit}
+#book h2,#book .cover b{display:block;font:400 calc(58*var(--u))/1.04 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 0;letter-spacing:-.015em;text-wrap:balance}
+#book .cover b{font-size:calc(60*var(--u))}
+#book em,#book .line,#book dd{font-family:Fraunces,Georgia,serif;font-style:italic}
+#book h2 em,#book .cover em{display:block;color:var(--plum)}
+#book h2.long{font-size:calc(38*var(--u))}#book h2.long em{font-size:calc(56*var(--u))}
+#book .line{font-size:max(13px,19*var(--u));line-height:1.3}
+#book .recipe{padding:calc(44*var(--u)) calc(66*var(--u)) 0 calc(52*var(--u))}
+#book .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:calc(24*var(--u))}
+#book .small{color:var(--soft);font:500 max(11px,13*var(--u))/1.4 Figtree,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#book .num{color:var(--soft);font:italic 400 max(12px,17*var(--u))/1.3 Fraunces,Georgia,serif}
+#book .recipe .line{margin-top:calc(12*var(--u));padding-bottom:calc(18*var(--u));border-bottom:1px solid #b9a9d6}
+#book .recipe .small.list{margin:calc(18*var(--u)) 0 calc(8*var(--u))}
+#book dl div{display:flex;align-items:baseline;gap:10px;font:400 max(13px,19*var(--u))/1.3 Fraunces,Georgia,serif;padding:calc(5.5*var(--u)) 0}
+#book dl div::before{content:"";order:1;flex:1;min-width:16px;border-bottom:2px dotted #b3a4d1}
+#book dd{order:2;color:var(--plum)}
+#book .foot{position:absolute;bottom:calc(24*var(--u));left:calc(52*var(--u))}
+#book .photo .foot{left:auto;right:calc(46*var(--u))}
+#book .photo{padding:calc(46*var(--u)) calc(46*var(--u)) 0 calc(58*var(--u))}
+#book .picture{position:relative;height:calc(430*var(--u));margin-bottom:calc(16*var(--u));display:grid;place-items:center;background:var(--tint)}
+#book .picture>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#book .picture>p{color:var(--plum);font-size:max(12px,14*var(--u));font-weight:500}
+#book .page.photo>.recipe{display:none}
+#reader{position:relative;display:flex;justify-content:space-between;align-items:center;width:min(100%,100vw - 48px,1080px,(100svh - var(--room))*1.6516);min-width:min(100%,560px);margin:10px auto 0;font:italic 400 19px/1.3 Fraunces,Georgia,serif}
+#reader>span{flex:1;transition:opacity .3s}#reader>:first-child{text-align:left}#reader>:last-child{text-align:right}
+#reader.closed>span{opacity:0}
+#reader button{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:none;color:inherit;font:500 17px/1.3 Figtree,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .2s}
+#reader button:hover{background:rgb(255 252 247/.6)}
+#reader button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#reader svg{width:20px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#reader .before{position:absolute;left:0;top:0;background:#fffcf7}
+#reader .before:not(:focus-visible){opacity:0;pointer-events:none}
+/* On a phone the book shows one page at a time, photo above the words. */
+@media(max-width:860px){
+  #page-fun-facts{--room:164px}
+  [data-view=fun-facts] .moon{display:none}
+  #book,#reader{width:min(100%,440px);min-width:0}
+  #book{aspect-ratio:auto;height:clamp(560px,100svh - var(--room),700px)}
+  #book *{--u:calc(100cqw/500)}
+  #book :is(.board,.leaf){left:0;width:100%}
+  #book .photo{display:flex;flex-direction:column;padding:22px 24px 0 28px}
+  #book .picture{flex:1;height:auto;min-height:118px;margin-bottom:16px}
+  #book .page.photo>.recipe{display:block;position:static;padding:0 0 44px}
+  #book .recipe::after,#book .photo>:is(.caption,.small),#book .recipe>.foot{display:none}
+  #book .top{margin-bottom:8px}#book h2{font-size:clamp(30px,9.4cqw,40px)}#book h2.long{font-size:clamp(22px,6.6cqw,28px)}#book h2.long em{font-size:clamp(30px,9.4cqw,40px)}
+  #book .line,#book dl div{font-size:16px}#book .recipe .line{margin-top:8px;padding-bottom:12px}
+  #book .recipe .small.list{margin:12px 0 4px}#book dl div{padding:3px 0}
+  #book .foot{bottom:14px}#book .photo .foot{right:24px}
+  #reader{margin-top:6px}#reader button{padding:0 8px;font-size:16px}#reader svg{display:none}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -224,6 +296,11 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
   <div id="intro"><div id="bio"></div></div>
   <div id="moons" role="group" aria-label="timeline"></div>
   <div id="ask"></div>
+</main>
+<main id="page-fun-facts">
+  <h1 class="unseen">fun facts</h1>
+  <div id="book"></div>
+  <div id="reader"><span id="section" aria-live="polite"></span><button class="before" type="button">previous page</button><button class="after" type="button"><svg viewBox="0 0 20 30" aria-hidden="true"><rect x="1" y="1" width="18" height="28" rx="9"/><path d="M10 9v5"/></svg><span></span></button><span id="folio"></span></div>
 </main>
 <main id="page-projects">
   <h1>projects</h1>
@@ -279,6 +356,65 @@ const ABOUT = {
   ],
   ask: [],      // words above the say hi button, as ['heading', 'sentence']. Saved for later:
   // ask: ['looking for an intern?', 'I’m looking for internships until I graduate in June 2028. If you have one in mind, or just want to talk cookies, come say hi.'],
+};
+
+// ---- YOUR COOKBOOK: every two pages are one fun fact, in this order. ----
+// title is two lines; the second is the purple one. list is what sits on the dotted lines: ['left', 'right'].
+// photo: put a picture in the images folder and write its path here, like 'images/my-bake.webp'.
+// Left empty, the page shows a plain box in the color below. Copy a whole block to add a fact, or delete one.
+const COOKBOOK = {
+  title: ['rishika’s', 'cookbook'],
+  line:  'fun facts about me',
+  facts: [
+    {
+      name: 'baking',    title: ['i’m usually', 'baking'],
+      line: 'What you love to bake goes here.',
+      heading: 'you will need',
+      list: [['first ingredient', 'how much'], ['second ingredient', 'how much'], ['third ingredient', 'how much'], ['fourth ingredient', 'how much']],
+      photo: '', photoOf: 'a photo of a bake', caption: 'A caption for your photo.',
+      color: '#f9dcdc',
+    },
+    {
+      name: 'nails',     title: ['i do my own', 'nails'],
+      line: 'A line about your favorite set goes here.',
+      heading: 'you will need',
+      list: [['favorite color', 'your answer'], ['favorite shape', 'your answer'], ['how long it takes', 'your answer'], ['best set so far', 'your answer']],
+      photo: '', photoOf: 'a photo of your nails', caption: 'A caption for your photo.',
+      color: '#e4d9f4',
+    },
+    {
+      name: 'earrings',  title: ['i’m always hunting for', 'earrings'],
+      line: 'The story of your favorite pair goes here.',
+      heading: 'the collection',
+      list: [['favorite pair', 'your answer'], ['where you found it', 'your answer'], ['how many pairs', 'your answer'], ['still looking for', 'your answer']],
+      photo: '', photoOf: 'a photo of your earrings', caption: 'A caption for your photo.',
+      color: '#f4ead2',
+    },
+    {
+      name: 'languages', title: ['i speak two', 'languages'],
+      line: 'A line about them goes here.',
+      heading: 'the two',
+      list: [['English', 'where you use it'], ['Odia', 'where you use it']],
+      photo: '', photoOf: 'a photo that goes with this', caption: 'A caption for your photo.',
+      color: '#d8e6f3',
+    },
+    {
+      name: 'fact five', title: ['your fun fact', 'goes here'],
+      line: 'One line about it.',
+      heading: 'the details',
+      list: [['a question', 'your answer'], ['a question', 'your answer'], ['a question', 'your answer'], ['a question', 'your answer']],
+      photo: '', photoOf: 'your photo', caption: 'A caption for your photo.',
+      color: '#f9dfd2',
+    },
+    {
+      name: 'fact six',  title: ['your fun fact', 'goes here'],
+      line: 'One line about it.',
+      heading: 'the details',
+      list: [['a question', 'your answer'], ['a question', 'your answer'], ['a question', 'your answer'], ['a question', 'your answer']],
+      photo: '', photoOf: 'your photo', caption: 'A caption for your photo.',
+      color: '#dee9d8',
+    },
+  ],
 };
 
 // ---- YOUR PROJECTS: one block each, in the order they show. ----
@@ -403,11 +539,11 @@ const gl = cv.getContext('webgl2', {alpha:true, antialias:true, premultipliedAlp
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // The flower field fills these in, so everything on the page shares one wind.
 let windAt = () => 0, gustAt = () => {}, redraw = () => {};
-// On the about page the flowers duck to sit just below the buttons, and rise as those scroll up.
+// On the about and fun facts pages the flowers duck to sit just below the last line, and rise as it scrolls up.
 // The wisteria scrolls away with the page there, so words never run over it.
 let duck = 0;
-const duckTo = () => document.body.dataset.view !== 'about' ? 0
-  : Math.max(0, Math.min(innerHeight*.28, document.getElementById('ask').getBoundingClientRect().bottom + 14 - innerHeight*.71));
+const duckTo = () => { const el = document.getElementById({about:'ask', 'fun-facts':'reader'}[document.body.dataset.view]);
+  return el ? Math.max(0, Math.min(innerHeight*.28, el.getBoundingClientRect().bottom + 14 - innerHeight*.71)) : 0; };
 addEventListener('scroll', () => { if (still.matches) { duck = duckTo(); redraw(); } }, {passive:true});
 
 const VS = `#version 300 es
@@ -799,6 +935,92 @@ ring.addEventListener('pointerup', letGo); ring.addEventListener('pointercancel'
 
 document.getElementById('ask').innerHTML = `${ABOUT.ask.length ? `<h2>${ABOUT.ask[0]}</h2><p>${ABOUT.ask[1]}</p>` : ''}<div class="buttons"><a href="#say-hi">say hi</a></div>`;
 
+// ---- fun facts: the cookbook ----
+// Each leaf turns on the spine. Leaf 0 is the cover; its back is the first recipe. The last photo sits on the back board.
+// spot is where the book is open: 0 closed, 1 the first fact, and so on. In between, a page is in the air.
+const book = document.getElementById('book'), reader = document.getElementById('reader'), kitchen = document.getElementById('page-fun-facts');
+const FACTS = COOKBOOK.facts, LAST = FACTS.length, onePage = matchMedia('(max-width:860px)'), byTouch = matchMedia('(pointer:coarse)');
+const [section, goBack, goOn, folio] = reader.children;
+const spread = {spot:0, to:0, v:0, said:-1};
+let leaves = [], lastPage = null;
+function bindBook() {
+  const recipe = (f, i, tag = 'div', more = '') => `<${tag} class="page recipe${more}"><div class="top"><span class="small">no. ${String(i + 1).padStart(2, '0')} · ${f.name}</span><span class="num">${i + 1} of ${LAST}</span></div>
+    <h2${f.title[0].length > 16 ? ' class="long"' : ''}>${f.title[0]} <em>${f.title[1]}</em></h2><p class="line">${f.line}</p>
+    ${f.list.length ? `<p class="small list">${f.heading}</p><dl>${f.list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}<span class="num foot">${i*2 + 2}</span></${tag}>`;
+  const photo = (f, i) => `<div class="page photo" style="--tint:${f.color}"><div class="picture">${f.photo ? `<img src="${f.photo}" alt="${f.photoOf}">` : `<p>${f.photoOf}</p>`}</div>
+    <p class="small">photo ${i + 1}</p><p class="line caption">${f.caption}</p>${onePage.matches ? recipe(f, i) : ''}<span class="num foot">${onePage.matches ? i + 1 : i*2 + 3}</span></div>`;
+  const back = i => onePage.matches ? '' : recipe(FACTS[i], i, 'div', i ? '' : ' stack');
+  book.innerHTML = `<div class="board"><div class="page stack"></div><div class="last">${photo(FACTS[LAST - 1], LAST - 1)}</div></div>` + FACTS.map((f, i) => `<div class="leaf">
+    ${i ? `<div class="face front">${photo(FACTS[i - 1], i - 1)}</div>` : `<div class="face front cover"><b>${COOKBOOK.title[0]} <em>${COOKBOOK.title[1]}</em></b><p class="line">${COOKBOOK.line}</p></div>`}
+    <div class="face back${i ? '' : ' lining'}">${back(i)}</div></div>`).join('');
+  leaves = [...book.querySelectorAll('.leaf')].map(el => ({el, front:el.children[0], back:el.children[1]})); lastPage = book.querySelector('.last');
+  spread.said = -1; drawBook();
+}
+function drawBook() {
+  if (!leaves.length) return;
+  const at = spread.spot, low = Math.floor(at), high = Math.ceil(at), seen = (el, yes) => { el.style.visibility = yes ? '' : 'hidden'; };
+  book.style.transform = onePage.matches ? '' : `translateX(${-25*(1 - Math.min(1, at))}%)`;       // a closed book sits in the middle
+  leaves.forEach((l, i) => {
+    const turn = clamp01(at - i);
+    l.el.style.transform = `rotateY(${-180*turn}deg)`; l.el.style.zIndex = turn < .5 ? LAST - i : i + 1;
+    l.el.style.setProperty('--shade', (Math.sin(turn*Math.PI)*.12).toFixed(3));
+    l.el.style.opacity = onePage.matches ? 1 - clamp01((turn - .5)/.4) : 1;
+    if (!i && l.back.firstElementChild) l.back.firstElementChild.ariaHidden = low > 1;
+    seen(l.front, i >= low && i <= high && turn < 1); seen(l.back, !onePage.matches && i >= low - 1 && i <= high - 1 || !i && at > 0);       // the inside of the cover stays as the left board
+  });
+  seen(lastPage, high >= LAST);
+  const now = Math.round(spread.to); if (now === spread.said) return;
+  spread.said = now; reader.classList.toggle('closed', !now); goBack.disabled = !now;
+  section.textContent = now ? FACTS[now - 1].name : ''; folio.textContent = now ? onePage.matches ? `${now} of ${LAST}` : `${now*2}–${now*2 + 1}` : '';
+  goOn.lastChild.textContent = now === LAST ? 'back to the cover' : `${byTouch.matches ? 'swipe' : 'scroll'} to ${now ? 'turn the page' : 'open the book'}`;
+}
+function openAt(to) { spread.to = Math.max(0, Math.min(LAST, to)); if (still.matches) { spread.spot = spread.to; spread.v = 0; } drawBook(); }
+const leafThrough = way => openAt(Math.round(spread.to) + way), leafOn = () => spread.to >= LAST ? openAt(0) : leafThrough(1);
+function turnPages(dt) {
+  if (finger && finger.moved || spread.spot === spread.to) return;
+  spread.v += ((spread.to - spread.spot)*60 - spread.v*15.5)*dt; spread.spot = Math.max(0, Math.min(LAST, spread.spot + spread.v*dt));
+  if (Math.abs(spread.to - spread.spot) < .0008 && Math.abs(spread.v) < .01) { spread.spot = spread.to; spread.v = 0; }
+  drawBook();
+}
+// One scroll turns one page. A trackpad keeps sending movement after the fingers lift, so that tail is ignored.
+const wheel = {last:0, size:0, sum:0, turned:0, ready:true};
+kitchen.addEventListener('wheel', e => {
+  if (e.ctrlKey || document.documentElement.scrollHeight > innerHeight + 12) return;       // zooming, or a window too short to fit the book
+  e.preventDefault();
+  const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX)*(e.deltaMode ? 30 : 1), size = Math.abs(d), now = e.timeStamp, since = now - wheel.turned;
+  if (now - wheel.last > 140 && (size >= wheel.size || since > 700) || since > 500 && size > wheel.size*1.5 + 4 || since > 800 && size >= wheel.size && size > 60) { wheel.ready = true; wheel.sum = 0; }
+  wheel.last = now; wheel.size = size; if (!wheel.ready || since < 250) return;
+  wheel.sum += d; if (Math.abs(wheel.sum) < 20) return;
+  wheel.ready = false; wheel.turned = now; leafThrough(Math.sign(wheel.sum));
+}, {passive:false});
+goOn.addEventListener('click', leafOn); goBack.addEventListener('click', () => leafThrough(-1));
+addEventListener('keydown', e => {
+  if (document.body.dataset.view !== 'fun-facts' || e.altKey || e.ctrlKey || e.metaKey) return;
+  const way = {ArrowRight:1, ArrowDown:1, PageDown:1, ArrowLeft:-1, ArrowUp:-1, PageUp:-1}[e.key]; if (way) { e.preventDefault(); leafThrough(way); }
+});
+// Click the right page to go on, the left to go back. On a phone, swipe and the page follows your finger.
+let finger = null, swiped = false;
+book.addEventListener('click', e => {
+  if (swiped || String(getSelection())) return;
+  const box = book.getBoundingClientRect(), x = (e.clientX - box.left)/box.width;
+  if (spread.to > 0 && x < (onePage.matches ? .3 : .5)) leafThrough(-1); else leafOn();
+});
+kitchen.addEventListener('pointerdown', e => { swiped = false; if (e.pointerType !== 'mouse' && e.isPrimary && !e.target.closest('button')) finger = {id:e.pointerId, x:e.clientX, from:spread.spot, start:Math.round(spread.to), last:e.clientX, t:e.timeStamp, speed:0, moved:false}; });
+kitchen.addEventListener('pointermove', e => {
+  const f = finger; if (!f || e.pointerId !== f.id) return;
+  if (!f.moved) { if (Math.abs(e.clientX - f.x) < 8) return; f.moved = swiped = true; f.x = e.clientX; f.from = spread.spot; kitchen.setPointerCapture(e.pointerId); }
+  f.speed += ((e.clientX - f.last)/Math.max(8, e.timeStamp - f.t) - f.speed)*.5; f.last = e.clientX; f.t = e.timeStamp;
+  if (still.matches) return;
+  spread.spot = Math.max(0, f.start - 1, Math.min(LAST, f.start + 1, f.from - (e.clientX - f.x)/(book.clientWidth*(onePage.matches ? .8 : .6)))); spread.v = 0; drawBook();
+});
+const liftFinger = e => {
+  const f = finger; if (!f || e.pointerId !== f.id) return; finger = null; if (!f.moved) return;
+  const far = (f.last - f.x)/book.clientWidth, way = Math.abs(f.speed) > .3 ? -Math.sign(f.speed) : Math.abs(far) > .3 ? -Math.sign(far) : 0;
+  openAt(f.start + way);
+};
+kitchen.addEventListener('pointerup', liftFinger); kitchen.addEventListener('pointercancel', liftFinger);
+onePage.addEventListener('change', () => { if (leaves.length) bindBook(); });
+
 const placeCards = () => CARDS.forEach(c => { c.at = [c.el.offsetLeft + c.el.offsetWidth/2, c.el.offsetTop + 80]; });
 function swayCards(dt, t) {
   for (const c of CARDS) {
@@ -987,7 +1209,7 @@ function drawLines(dt) {
 sizeBreeze();
 
 // ---- moving between pages: the part of the address after # picks the page ----
-const TITLES = {about:'About | Rishika', 'say-hi':'Say hi | Rishika', projects:'Projects | Rishika'};
+const TITLES = {about:'About | Rishika', 'say-hi':'Say hi | Rishika', projects:'Projects | Rishika', 'fun-facts':'Fun facts | Rishika'};
 let opened = null;
 function show(first) {
   const [page, item] = location.hash.slice(1).split('/'), project = page === 'projects' && PROJECTS.find(p => p.at === item) || null;
@@ -999,10 +1221,11 @@ function show(first) {
   if (project && changed) openRecipe(project);
   if (view === 'projects') placeCards();
   if (view === 'about') placeMoons();
+  if (view === 'fun-facts' && changed) { spread.spot = spread.to = spread.v = 0; bindBook(); }
   if (view === 'say-hi') { rootDandelion(); placeContacts(); drawDandelion(); } else air();
   if (changed && first !== true) {
     scrollTo(0, 0);
-    if (view === 'about') duck = duckTo();            // already ducked when the page fades in
+    duck = duckTo();                                  // already ducked when the page fades in
 
     if (view === 'projects' && was) {                 // back from a recipe: return to its card
       const card = CARDS[PROJECTS.indexOf(was)].el; card.querySelector('a').focus({preventScroll:true}); card.scrollIntoView({block:'nearest'});
@@ -1022,6 +1245,7 @@ function live(ms) {
   if (document.body.dataset.view === 'say-hi') { moveSeeds(dt, t); drawDandelion(); floatContacts(dt, t); }
   if (document.body.dataset.view === 'projects') swayCards(dt, t);
   if (document.body.dataset.view === 'about') turnMoons(dt);
+  if (document.body.dataset.view === 'fun-facts') turnPages(dt);
   if (sheetHolder && document.body.dataset.view === 'recipe') beatWings(sheetHolder, dt, t);
   requestAnimationFrame(live);
 }
