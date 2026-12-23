@@ -281,7 +281,7 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
   #book .line,#book dl div{font-size:16px}#book .recipe .line{margin-top:8px;padding-bottom:12px}
   #book .recipe .small.list{margin:12px 0 4px}#book dl div{padding:3px 0}
   #book .foot{bottom:14px}#book .photo .foot{right:24px}
-  /* A fact with steps or a long list is longer than a phone page, so that page scrolls. */
+  /* A fact with steps, a long list or a real photo is longer than a phone page, so that page scrolls. */
   #book .photo.full{display:block;overflow-y:auto;overscroll-behavior:contain;padding-bottom:26px;background:linear-gradient(90deg,rgb(76 58 120/.24),rgb(76 58 120/.07) 6%,transparent 18%) #fffcf7}
   #book .photo.full::after,#book .photo.full::before,#book .photo.full>.foot{display:none}
   #book .photo.full .picture{height:230px}
@@ -424,10 +424,12 @@ const COOKBOOK = {
     },
     {
       name: 'nails',     title: ['i do my own', 'nails'],
-      line: 'A line about your favorite set goes here.',
-      heading: 'you will need',
-      list: [['favorite color', 'your answer'], ['favorite shape', 'your answer'], ['how long it takes', 'your answer'], ['best set so far', 'your answer']],
-      photo: '', photoOf: 'a photo of your nails', caption: 'A caption for your photo.',
+      line: 'I love cateye nail polish and gold chrome.',
+      heading: 'my preferences',
+      list: [['color', 'crimson'], ['shape', 'oval almond'], ['length', 'short'], ['themes', 'whimsy like this website, sparkly and celestial']],
+      photo: 'images/nails.webp', photoOf: 'a friend’s hands with shimmery mauve nails, some painted with red flowers outlined in gold like stained glass',
+      caption: 'Love testing new nail ideas on my friends, this one was a stained glass effect',
+      focus: '47% 50%',
       color: '#e4d9f4',
     },
     {
@@ -997,7 +999,7 @@ function bindBook() {
     ${f.list.length ? `${f.heading ? `<p class="small list">${f.heading}</p>` : ''}<dl>${f.list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}<span class="num foot">${i*2 + 2}</span></${tag}>`;
   const many = f => !f.steps && f.list.length > 8;
   const method = f => f.steps ? `<section class="method"><p class="small">method</p><ol>${f.steps.map(x => `<li>${x}</li>`).join('')}</ol></section>` : '';
-  const photo = (f, i) => `<div class="page photo${f.steps || onePage.matches && many(f) ? ' full' : ''}" style="--tint:${f.color}"><div class="picture">${f.photo ? `<img src="${f.photo}" alt="${f.photoOf}"${f.focus ? ` style="object-position:${f.focus}"` : ''}>` : `<p>${f.photoOf}</p>`}</div>
+  const photo = (f, i) => `<div class="page photo${f.steps || onePage.matches && (f.photo || many(f)) ? ' full' : ''}" style="--tint:${f.color}"><div class="picture">${f.photo ? `<img src="${f.photo}" alt="${f.photoOf}"${f.focus ? ` style="object-position:${f.focus}"` : ''}>` : `<p>${f.photoOf}</p>`}</div>
     ${f.steps ? '' : `<p class="small">photo ${i + 1}</p><p class="line caption">${f.caption}</p>`}${onePage.matches ? recipe(f, i, 'div', many(f) ? ' many' : '') : ''}${method(f)}<span class="num foot">${onePage.matches ? i + 1 : i*2 + 3}</span></div>`;
   const back = i => onePage.matches ? '' : recipe(FACTS[i], i, 'div', (i ? '' : ' stack') + (FACTS[i].steps ? ' full' : many(FACTS[i]) ? ' many' : ''));
   book.innerHTML = `<div class="board"><div class="page stack"></div><div class="last">${photo(FACTS[LAST - 1], LAST - 1)}</div></div>` + FACTS.map((f, i) => `<div class="leaf">
