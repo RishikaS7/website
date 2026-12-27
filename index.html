@@ -276,7 +276,7 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
   #book .photo{display:flex;flex-direction:column;padding:22px 24px 0 28px}
   #book .picture{flex:1;height:auto;min-height:118px;margin-bottom:16px}
   #book .page.photo>.recipe{display:block;position:static;padding:0 0 44px}
-  #book .recipe::after,#book .photo>:is(.caption,.small),#book .recipe>.foot{display:none}
+  #book .recipe::after,#book .photo>.caption,#book .recipe>.foot{display:none}
   #book .top{margin-bottom:8px}#book h2{font-size:clamp(30px,9.4cqw,40px)}#book h2.long{font-size:clamp(22px,6.6cqw,28px)}#book h2.long em{font-size:clamp(30px,9.4cqw,40px)}
   #book .line,#book dl div{font-size:16px}#book .recipe .line{margin-top:8px;padding-bottom:12px}
   #book .recipe .small.list{margin:12px 0 4px}#book dl div{padding:3px 0}
@@ -285,6 +285,7 @@ body:not([data-view=say-hi]) :is(#puff,#wish){display:none}
   #book .photo.full{display:block;overflow-y:auto;overscroll-behavior:contain;padding-bottom:26px;background:linear-gradient(90deg,rgb(76 58 120/.24),rgb(76 58 120/.07) 6%,transparent 18%) #fffcf7}
   #book .photo.full::after,#book .photo.full::before,#book .photo.full>.foot{display:none}
   #book .photo.full .picture{height:230px}
+  #book .photo.full .tall{height:auto;aspect-ratio:.92}
   #book .photo.full>.caption{display:block;margin:-6px 0 18px}
   #book .many dl div{font-size:15px;padding:3px 0}
   #book .photo.full h2{font-size:clamp(30px,9.4cqw,40px)}
@@ -387,6 +388,7 @@ const ABOUT = {
 // title is two lines; the second is the purple one. list is what sits on the dotted lines: ['left', 'right'].
 // steps is optional: a numbered method that sits under the photo, in place of the caption.
 // photo: put a picture in the images folder and write its path here, like 'images/my-bake.webp'.
+// tall is optional: true gives the photo a taller frame on phones, so less of it is cropped.
 // focus is optional: the part of the photo to keep when it is cropped, as 'across% down%'.
 // Left empty, the page shows a plain box in the color below. Copy a whole block to add a fact, or delete one.
 const COOKBOOK = {
@@ -437,7 +439,9 @@ const COOKBOOK = {
       line: 'The story of your favorite pair goes here.',
       heading: 'the collection',
       list: [['favorite pair', 'your answer'], ['where you found it', 'your answer'], ['how many pairs', 'your answer'], ['still looking for', 'your answer']],
-      photo: '', photoOf: 'a photo of your earrings', caption: 'A caption for your photo.',
+      photo: 'images/earrings.webp', photoOf: 'gold crescent moon earrings with stars, pearls and small blue and clear stones',
+      caption: 'The celestial theme is prevalent in my jewelry too',
+      tall: true,
       color: '#f4ead2',
     },
     {
@@ -999,8 +1003,8 @@ function bindBook() {
     ${f.list.length ? `${f.heading ? `<p class="small list">${f.heading}</p>` : ''}<dl>${f.list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}<span class="num foot">${i*2 + 2}</span></${tag}>`;
   const many = f => !f.steps && f.list.length > 8;
   const method = f => f.steps ? `<section class="method"><p class="small">method</p><ol>${f.steps.map(x => `<li>${x}</li>`).join('')}</ol></section>` : '';
-  const photo = (f, i) => `<div class="page photo${f.steps || onePage.matches && (f.photo || many(f)) ? ' full' : ''}" style="--tint:${f.color}"><div class="picture">${f.photo ? `<img src="${f.photo}" alt="${f.photoOf}"${f.focus ? ` style="object-position:${f.focus}"` : ''}>` : `<p>${f.photoOf}</p>`}</div>
-    ${f.steps ? '' : `<p class="small">photo ${i + 1}</p><p class="line caption">${f.caption}</p>`}${onePage.matches ? recipe(f, i, 'div', many(f) ? ' many' : '') : ''}${method(f)}<span class="num foot">${onePage.matches ? i + 1 : i*2 + 3}</span></div>`;
+  const photo = (f, i) => `<div class="page photo${f.steps || onePage.matches && (f.photo || many(f)) ? ' full' : ''}" style="--tint:${f.color}"><div class="picture${f.tall ? ' tall' : ''}">${f.photo ? `<img src="${f.photo}" alt="${f.photoOf}"${f.focus ? ` style="object-position:${f.focus}"` : ''}>` : `<p>${f.photoOf}</p>`}</div>
+    ${f.steps ? '' : `<p class="line caption">${f.caption}</p>`}${onePage.matches ? recipe(f, i, 'div', many(f) ? ' many' : '') : ''}${method(f)}<span class="num foot">${onePage.matches ? i + 1 : i*2 + 3}</span></div>`;
   const back = i => onePage.matches ? '' : recipe(FACTS[i], i, 'div', (i ? '' : ' stack') + (FACTS[i].steps ? ' full' : many(FACTS[i]) ? ' many' : ''));
   book.innerHTML = `<div class="board"><div class="page stack"></div><div class="last">${photo(FACTS[LAST - 1], LAST - 1)}</div></div>` + FACTS.map((f, i) => `<div class="leaf">
     ${i ? `<div class="face front">${photo(FACTS[i - 1], i - 1)}</div>` : `<div class="face front cover"><b>${COOKBOOK.title[0]} <em>${COOKBOOK.title[1]}</em></b><p class="line">${COOKBOOK.line}</p></div>`}
